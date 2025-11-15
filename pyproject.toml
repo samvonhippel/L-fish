@@ -1,0 +1,7 @@
+[project]
+name = "beast-cpr-parser"
+version = "0.1.0"
+description = "Parser for BEAST CPR files (1990s ethology research data)"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = []
