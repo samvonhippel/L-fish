@@ -86,7 +86,7 @@ learned from the interleaved recordings, the female/male ones from each animal's
 See `lfish/machines.py`.
 
 ## Noise rule (current default, `machines.DEFAULT`)
-A transition is kept iff it occurs in >= 2 recordings and is >= 5% of what follows its context; a rare
-behaviour is judged against twice its own base rate instead, so rare real habits survive. A binomial
-noise-null alternative (`method="binom"`) and a 2% floor variant were tried in `noise_study.py` and
-set aside; they remain selectable.
+An arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 5% of all traffic ARRIVING at b
+(`share="to"`: count(a,b) / arrivals(b), whatever the source). Every key keeps a state. Earlier rules
+(share of what follows, binomial noise null, 2% floor) stay selectable; see `noise_study.py`.
+Formal definition of the male+female combination: section 9 of the code document.

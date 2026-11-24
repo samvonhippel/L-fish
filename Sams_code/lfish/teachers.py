@@ -62,7 +62,7 @@ class WindowTeacher:
     """
 
     def __init__(self, traces: Sequence[Trace], alphabet: Sequence[str], window: int = 3,
-                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, method: str = "ratio",
+                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, method: str = "ratio", share: str = "from",
                  eps: float = 0.3, alpha: float = 0.01, n_walks: int = 600,
                  walk_len: Optional[int] = None, seed: int = 0):
         if window < 1:
@@ -72,7 +72,7 @@ class WindowTeacher:
         self.k = min_support
         self.min_prob = min_prob
         self.rare_enrich = rare_enrich
-        self.method, self.eps, self.alpha = method, eps, alpha
+        self.method, self.eps, self.alpha, self.share = method, eps, alpha, share
         self.n_walks = n_walks
         self.walk_len = walk_len or 4 * window + 4
         self.seed = seed
@@ -105,7 +105,16 @@ class WindowTeacher:
         for g, c in occ.items():
             if len(g) != window or sup[g] < min_support:
                 continue
-            ctx = occ[g[:-1]] if window > 1 else total
+            # share = the fraction the window represents of its DENOMINATOR:
+            #   "from": of everything that follows the context g[:-1]   (row-normalised, P(next | last))
+            #   "to"  : of everything that ARRIVES at the target g[1:]   (column-normalised, P(last | next)):
+            #           "how much of the traffic into this state comes through this arrow, no matter where
+            #           it comes from".  A rare behaviour reached mostly one way scores high; a common
+            #           behaviour reached a stray way scores low.
+            if share == "to" and window > 1:
+                ctx = occ[g[1:]]
+            else:
+                ctx = occ[g[:-1]] if window > 1 else total
             thr = min_prob
             if rare_enrich and total:
                 # a rare behaviour is judged against ITS OWN base rate, not the common-behaviour
