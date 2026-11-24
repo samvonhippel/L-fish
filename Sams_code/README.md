@@ -86,8 +86,9 @@ learned from the interleaved recordings, the female/male ones from each animal's
 See `lfish/machines.py`.
 
 ## Noise rule (current default, `machines.DEFAULT`)
-An arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 10% of all traffic ARRIVING at b
-(`share="to"`). Every key keeps a state. Chosen over 5% because it had higher held-out lift and gives
-sparser, readable machines (43/12/23 arrows vs 74/13/35). Other rules stay selectable (`noise_study.py`).
-Outputs per run: automaton_{combined,female,male} and automaton_interaction (cross-animal arrows with
-lift over chance). Formal definition of the combination: section 9 of the code document.
+An arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 8% of all traffic ARRIVING at b
+(`share="to"`). Every key keeps a state. 5-10% perform about the same in `noise_study.py` (differences are
+within noise); 8% had the best real held-out lift. An association (lift-over-chance) test was tried:
+it raises precision but loses most true transitions, so it is not used. Outputs per run:
+automaton_{combined,female,male}; `--interaction` adds an optional cross-animal view.
+Formal definition of the combination: section 9 of the code document.

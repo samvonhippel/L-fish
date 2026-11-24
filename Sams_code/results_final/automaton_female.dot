@@ -18,6 +18,7 @@ q3 -> q2 [color="#1f6fb255"];
 q3 -> q3 [color="#1f6fb255"];
 q3 -> q4 [color="#1f6fb255"];
 q3 -> q5 [color="#1f6fb255"];
+q5 -> q2 [color="#1f6fb255"];
 q5 -> q3 [color="#1f6fb255"];
 q5 -> q5 [color="#1f6fb255"];
 }

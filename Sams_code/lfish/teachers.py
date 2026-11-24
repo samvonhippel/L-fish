@@ -62,7 +62,7 @@ class WindowTeacher:
     """
 
     def __init__(self, traces: Sequence[Trace], alphabet: Sequence[str], window: int = 3,
-                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, method: str = "ratio", share: str = "from",
+                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, method: str = "ratio", share: str = "from", min_lift: float = 0.0,
                  eps: float = 0.3, alpha: float = 0.01, n_walks: int = 600,
                  walk_len: Optional[int] = None, seed: int = 0):
         if window < 1:
@@ -73,6 +73,7 @@ class WindowTeacher:
         self.min_prob = min_prob
         self.rare_enrich = rare_enrich
         self.method, self.eps, self.alpha, self.share = method, eps, alpha, share
+        self.min_lift = min_lift
         self.n_walks = n_walks
         self.walk_len = walk_len or 4 * window + 4
         self.seed = seed
@@ -136,6 +137,13 @@ class WindowTeacher:
                 ok = ctx > 0 and c / ctx >= min_prob and _binom_sf(c, ctx, q0) < alpha / n_tests
             else:
                 ok = bool(ctx) and c / ctx >= thr
+            if ok and min_lift and total and window > 1:
+                # ASSOCIATION test: noise drops events after sources in proportion to how common
+                # each source is, so a noise arrow carries about the SOURCE's overall share of the
+                # traffic into b.  Require the arrow to carry min_lift x more than that.
+                #   lift = (c / arrivals(b)) / (occurrences(source) / all events)
+                arrivals_b = occ[g[1:]]
+                ok = arrivals_b > 0 and (c / arrivals_b) / (occ[g[:-1]] / total) >= min_lift
             if ok:
                 allowed.add(g)
         self.allowed = allowed

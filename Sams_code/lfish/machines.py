@@ -37,12 +37,12 @@ KEY_LETTERS = {17: "W", 18: "E", 21: "Y", 22: "U", 23: "I", 30: "A", 31: "S", 32
 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 # Noise rule (see teachers.py): an arrow a->b is real iff it occurs in >= min_support different
-# recordings AND it carries >= min_prob (10%) of all the traffic ARRIVING at b (share="to":
+# recordings AND it carries >= min_prob (8%) of all the traffic ARRIVING at b (share="to":
 # count(a,b) / count(arrivals at b), whatever the source).  Because the yardstick is the target's
 # own traffic, every behaviour that is reached in some consistent way keeps a state (no key is
 # declared invalid), a stray route into a busy state is cut, and a rare behaviour is not penalised
 # for being rare.  Alternatives (share="from", method="binom") remain selectable; see noise_study.py.
-DEFAULT = dict(window=2, min_support=2, min_prob=0.10, method="ratio", share="to", rare_enrich=0.0)
+DEFAULT = dict(window=2, min_support=2, min_prob=0.08, method="ratio", share="to", rare_enrich=0.0)
 
 
 def project(traces: Sequence[Trace], role: str) -> List[Trace]:

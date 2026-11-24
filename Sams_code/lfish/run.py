@@ -41,7 +41,7 @@ GRID_QUICK = {
 }
 
 
-DEFAULT_TEACHER = dict(window=2, min_support=2, min_prob=0.10, method="ratio", share="to", rare_enrich=0.0)   # see README
+DEFAULT_TEACHER = dict(window=2, min_support=2, min_prob=0.08, method="ratio", share="to", rare_enrich=0.0)   # see README
 
 
 def _label(m: str, p: dict) -> str:
@@ -157,6 +157,7 @@ def main(argv=None):
     ap.add_argument("--collapse-repeats", action="store_true", help="collapse runs of the same behaviour")
     ap.add_argument("--separate", action="store_true", help="old behaviour: separate male+female and male-alone automata")
     ap.add_argument("--final-only", action="store_true", help="skip the parameter sweep; learn the default automaton directly (seconds)")
+    ap.add_argument("--interaction", action="store_true", help="also draw the cross-animal interaction view (off by default)")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--tol", type=float, default=0.15, help="parsimony tolerance for choosing the recommended automaton")
     ap.add_argument("--reselect", action="store_true", help="skip the experiments; re-pick and re-learn from <out>/results_summary.csv")
@@ -186,8 +187,9 @@ def main(argv=None):
     if a.final_only:
         from .machines import build_three, write_machine, write_interaction, DEFAULT
         three = build_three(traces)
-        irows = write_interaction(traces, three["combined"], a.out)
-        print(f"interaction: {len(irows)} cross-animal arrows -> {a.out}/automaton_interaction.*")
+        if a.interaction:
+            irows = write_interaction(traces, three["combined"], a.out)
+            print(f"interaction: {len(irows)} cross-animal arrows -> {a.out}/automaton_interaction.*")
         info_m = {}
         for name, m in three.items():
             write_machine(name, m, a.out)
