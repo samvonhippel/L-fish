@@ -1,0 +1,27 @@
+{
+  "all": {
+    "states": 16,
+    "alphabet": [
+      "F:k17",
+      "F:k18",
+      "F:k21",
+      "F:k22",
+      "F:k23",
+      "M:k22",
+      "M:k30",
+      "M:k31",
+      "M:k32",
+      "M:k35",
+      "M:k36",
+      "M:k43",
+      "M:k44",
+      "M:k45",
+      "M:k46",
+      "M:k50"
+    ],
+    "window": 2,
+    "min_support": 2,
+    "min_prob": 0.05,
+    "rare_enrich": 2.0
+  }
+}

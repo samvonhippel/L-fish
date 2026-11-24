@@ -41,6 +41,9 @@ GRID_QUICK = {
 }
 
 
+DEFAULT_TEACHER = dict(window=2, min_support=2, min_prob=0.05, rare_enrich=2.0)   # see README
+
+
 def _label(m: str, p: dict) -> str:
     return m + "(" + ",".join(f"{k}={v}" for k, v in p.items()) + ")"
 
@@ -120,9 +123,11 @@ def plot_pareto(agg: List[dict], path: str) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=False)
+    ncorp = len({a["corpus"] for a in agg})
+    fig, axes = plt.subplots(1, ncorp, figsize=(6 * ncorp, 4.6), squeeze=False)
+    axes = axes[0]
     colors = {"lstar": "#1f6fb2", "alergia": "#d1603d"}
-    for ax, corpus in zip(axes, ("joint", "solo")):
+    for ax, corpus in zip(axes, sorted({a["corpus"] for a in agg})):
         for method in ("lstar", "alergia"):
             pts = [a for a in agg if a["corpus"] == corpus and a["method"] == method]
             ax.errorbar([a["states_mean"] for a in pts], [a["lift_mean"] for a in pts],
@@ -131,7 +136,7 @@ def plot_pareto(agg: List[dict], path: str) -> None:
         ax.set_xscale("log")
         ax.set_xlabel("states after minimisation (log scale)")
         ax.set_ylabel("lift on held-out traces  (coverage - shuffled coverage)")
-        ax.set_title({"joint": "Courtship: female + male", "solo": "Male alone"}[corpus])
+        ax.set_title({"joint": "Courtship: female + male", "solo": "Male alone", "all": "All recordings: female + male"}[corpus])
         ax.axhline(0, color="k", lw=.6)
         ax.grid(alpha=.25)
         ax.legend(frameon=False)
@@ -150,6 +155,8 @@ def main(argv=None):
     ap.add_argument("--min-file-share", type=float, default=0.0, help="drop keys in fewer than this share of files (0 = keep every behaviour)")
     ap.add_argument("--merge-gap", type=float, default=0.0, help="merge same-key re-presses closer than this many seconds")
     ap.add_argument("--collapse-repeats", action="store_true", help="collapse runs of the same behaviour")
+    ap.add_argument("--separate", action="store_true", help="old behaviour: separate male+female and male-alone automata")
+    ap.add_argument("--final-only", action="store_true", help="skip the parameter sweep; learn the default automaton directly (seconds)")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--tol", type=float, default=0.15, help="parsimony tolerance for choosing the recommended automaton")
     ap.add_argument("--reselect", action="store_true", help="skip the experiments; re-pick and re-learn from <out>/results_summary.csv")
@@ -161,7 +168,10 @@ def main(argv=None):
 
     sessions, dups = load_unique_sessions(a.root)
     traces, rep = build_traces(sessions, merge_gap_s=a.merge_gap, collapse_repeats=a.collapse_repeats, min_file_share=a.min_file_share)
-    corpora = {"joint": [t for t in traces if t.kind == "joint"], "solo": [t for t in traces if t.kind == "solo"]}
+    if a.separate:
+        corpora = {"joint": [t for t in traces if t.kind == "joint"], "solo": [t for t in traces if t.kind == "solo"]}
+    else:       # one automaton over every recording: there is always a female, solo files just lack her coding
+        corpora = {"all": list(traces)}
     info = {"files_found": len(sessions) + sum(len(v) for v in dups.values()), "unique_sessions": len(sessions),
             "traces": {k: len(v) for k, v in corpora.items()},
             "events": {k: sum(len(t) for t in v) for k, v in corpora.items()},
@@ -173,6 +183,19 @@ def main(argv=None):
     json.dump(info, open(os.path.join(a.out, "data_summary.json"), "w"), indent=2)
     print(json.dumps({k: info[k] for k in ("files_found", "unique_sessions", "traces", "events")}))
 
+    if a.final_only:
+        recs = {}
+        for corpus, tr in corpora.items():
+            A = alphabet_of(tr)
+            d = LStar(A, WindowTeacher(tr, A, **DEFAULT_TEACHER), ce_mode="rs").run().minimized()
+            open(os.path.join(a.out, f"automaton_{corpus}.dot"), "w").write(d.to_dot())
+            open(os.path.join(a.out, f"automaton_{corpus}.txt"), "w").write(d.describe())
+            json.dump(d.to_json(), open(os.path.join(a.out, f"automaton_{corpus}.json"), "w"), indent=1)
+            sc = score(d, split_by_group(tr, a.test_fraction, 0)[1], seed=0)   # (trained on all; indicative only)
+            recs[corpus] = {"states": d.n_states, "alphabet": list(A), **DEFAULT_TEACHER}
+            print(f"{corpus}: {d.n_states} states over {len(A)} behaviours -> {a.out}/automaton_{corpus}.*")
+        json.dump(recs, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
+        return
     if a.reselect:
         agg = []
         for r in csv.DictReader(open(os.path.join(a.out, "results_summary.csv"))):

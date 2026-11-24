@@ -71,3 +71,10 @@ common-behaviour bar; a window must still occur in >= 2 recordings). Final autom
 window 2, min_prob 0.05 (joint) / 0.1 (solo), min_support 2, rare_enrich 2 -> 14 / 9 states.
 Behaviours seen in only ONE recording (joint M:k22, solo M:k35) are the only ones left out; use
 min_support=1 to include them.
+
+## One automaton for everything (default)
+There is always a female, so all recordings go into ONE automaton over F:/M: behaviours (male-alone
+files are the same courtship with her coding missing). Re-run any time on whatever .CPR files are in
+the repo:  `./run.sh` (seconds, writes `results_final/automaton_all.{dot,json,txt}`) or
+`./run.sh --sweep` (minutes, full parameter sweep with held-out scoring). `--separate` restores
+the old two-automaton mode.
