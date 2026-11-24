@@ -28,7 +28,8 @@ RULES = {
     "wilson p=.03":                dict(min_support=2, min_prob=0.03, method="wilson"),
     "binom eps=.3":                dict(min_support=2, method="binom", eps=0.3),
     "binom eps=.5":                dict(min_support=2, method="binom", eps=0.5),
-    "binom eps=.5 + ratio .02":    dict(min_support=2, method="binom", eps=0.5, min_prob=0.02),
+    "binom eps=.5 + floor .02 (NEW)": dict(min_support=2, method="binom", eps=0.5, min_prob=0.02),
+    "binom eps=.5 + floor .05":    dict(min_support=2, method="binom", eps=0.5, min_prob=0.05),
 }
 
 

@@ -36,7 +36,12 @@ KEY_LETTERS = {17: "W", 18: "E", 21: "Y", 22: "U", 23: "I", 30: "A", 31: "S", 32
                36: "J", 43: "\\", 44: "Z", 45: "X", 46: "C", 50: "M"}
 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
-DEFAULT = dict(window=2, min_support=2, min_prob=0.05, rare_enrich=2.0)
+# Noise rule (see teachers.py and noise_study.py): a transition is real iff
+#   (1) it is >= min_prob of everything that follows its context  (below that = animal/observer error),
+#   (2) it is significantly more frequent than observer noise alone would make it
+#       (binomial test, noise level eps, Bonferroni alpha), and
+#   (3) it occurs in >= min_support different recordings.
+DEFAULT = dict(window=2, min_support=2, min_prob=0.02, method="binom", eps=0.5, alpha=0.01, rare_enrich=0.0)
 
 
 def project(traces: Sequence[Trace], role: str) -> List[Trace]:
@@ -126,7 +131,9 @@ def build_three(traces: Sequence[Trace], params: dict = DEFAULT) -> Dict[str, di
                      # safety checks: unfolding changed nothing, and L* matches the direct construction
                      "unfold_lossless": equivalent(machine.trimmed().minimized(), result.trimmed().minimized()) is None,
                      "lstar_agrees": equivalent(ref.trimmed().minimized(), result.trimmed().minimized()) is None,
-                     "one_state_per_key": machine.n_states - 1 == len(alphabet_of(tr))}
+                     "one_state_per_key": machine.n_states - 1 == len({a for (_, a) in machine.delta}),
+                     # keys the noise rule judged to be error (no allowed transition at all)
+                     "dropped_keys": sorted(set(alphabet_of(tr)) - {a for (_, a) in machine.delta})}
     return out
 
 

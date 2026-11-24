@@ -68,7 +68,7 @@ Nothing is thrown away: every behaviour key is kept (`--min-file-share 0`), male
 female partner are kept as solo traces, and the noise filter protects rare behaviours
 (`WindowTeacher(rare_enrich=2)`: a rare behaviour is judged against its own base rate, not the
 common-behaviour bar; a window must still occur in >= 2 recordings). Final automata in that folder:
-window 2, min_prob 0.05 (joint) / 0.1 (solo), min_support 2, rare_enrich 2 -> 14 / 9 states.
+window 2, (superseded: see "Noise rule" below).
 Behaviours seen in only ONE recording (joint M:k22, solo M:k35) are the only ones left out; use
 min_support=1 to include them.
 
@@ -84,3 +84,10 @@ the old two-automaton mode.
 keystroke (label = keyboard letter, blue female / orange male), every state initial. The combined machine is
 learned from the interleaved recordings, the female/male ones from each animal's keystrokes alone.
 See `lfish/machines.py`.
+
+## Noise rule (current default, `machines.DEFAULT`)
+A transition is kept iff it is >= 2% of its context (below that = animal/observer error), is
+significantly more frequent than observer noise alone would make it (binomial test, noise 0.5,
+alpha 0.01, Bonferroni), and occurs in >= 2 recordings. Chosen with `noise_study.py`
+(synthetic known-answer test + real held-out lift). Keys with no surviving transition are reported
+as `dropped_keys` in `results_final/recommended.json`.

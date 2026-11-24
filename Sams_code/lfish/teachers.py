@@ -122,7 +122,9 @@ class WindowTeacher:
                 # significantly more often than that (one-sided binomial test, Bonferroni).
                 q0 = min(1.0, eps * occ[g[-1:]] / total) if total else 1.0
                 n_tests = max(1, len(occ))
-                ok = ctx > 0 and _binom_sf(c, ctx, q0) < alpha / n_tests
+                # PLUS a floor: a transition that is under min_prob of its context is treated as
+                # animal/observer error however significant the test says it is.
+                ok = ctx > 0 and c / ctx >= min_prob and _binom_sf(c, ctx, q0) < alpha / n_tests
             else:
                 ok = bool(ctx) and c / ctx >= thr
             if ok:
