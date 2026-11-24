@@ -2,51 +2,43 @@
   "params": {
     "window": 2,
     "min_support": 2,
-    "min_prob": 0.02,
-    "method": "binom",
-    "eps": 0.5,
-    "alpha": 0.01,
-    "rare_enrich": 0.0
+    "min_prob": 0.05,
+    "method": "ratio",
+    "rare_enrich": 2.0
   },
   "machines": {
     "combined": {
-      "states": 15,
+      "states": 16,
       "traces": 299,
       "events": 82230,
-      "lstar_states": 13,
-      "membership_queries": 1704,
+      "lstar_states": 16,
+      "membership_queries": 2322,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,
-      "dropped_keys": [
-        "M:k22"
-      ]
+      "dropped_keys": []
     },
     "female": {
-      "states": 4,
+      "states": 5,
       "traces": 60,
       "events": 11370,
-      "lstar_states": 5,
-      "membership_queries": 135,
+      "lstar_states": 4,
+      "membership_queries": 96,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,
-      "dropped_keys": [
-        "F:k22"
-      ]
+      "dropped_keys": []
     },
     "male": {
-      "states": 10,
+      "states": 11,
       "traces": 299,
       "events": 70860,
-      "lstar_states": 10,
-      "membership_queries": 903,
+      "lstar_states": 11,
+      "membership_queries": 981,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,
-      "dropped_keys": [
-        "M:k22"
-      ]
+      "dropped_keys": []
     }
   }
 }

@@ -36,12 +36,11 @@ KEY_LETTERS = {17: "W", 18: "E", 21: "Y", 22: "U", 23: "I", 30: "A", 31: "S", 32
                36: "J", 43: "\\", 44: "Z", 45: "X", 46: "C", 50: "M"}
 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
-# Noise rule (see teachers.py and noise_study.py): a transition is real iff
-#   (1) it is >= min_prob of everything that follows its context  (below that = animal/observer error),
-#   (2) it is significantly more frequent than observer noise alone would make it
-#       (binomial test, noise level eps, Bonferroni alpha), and
-#   (3) it occurs in >= min_support different recordings.
-DEFAULT = dict(window=2, min_support=2, min_prob=0.02, method="binom", eps=0.5, alpha=0.01, rare_enrich=0.0)
+# Noise rule (see teachers.py): a transition is real iff it occurs in >= min_support different
+# recordings AND it is >= min_prob (5%) of what follows its context, where a RARE behaviour is
+# instead judged against twice its own base rate (rare_enrich) so rare real habits survive.
+# The binomial-noise-null alternative (method="binom") is kept for comparison in noise_study.py.
+DEFAULT = dict(window=2, min_support=2, min_prob=0.05, method="ratio", rare_enrich=2.0)
 
 
 def project(traces: Sequence[Trace], role: str) -> List[Trace]:

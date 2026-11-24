@@ -41,7 +41,7 @@ GRID_QUICK = {
 }
 
 
-DEFAULT_TEACHER = dict(window=2, min_support=2, min_prob=0.02, method="binom", eps=0.5, alpha=0.01, rare_enrich=0.0)   # see README
+DEFAULT_TEACHER = dict(window=2, min_support=2, min_prob=0.05, method="ratio", rare_enrich=2.0)   # see README
 
 
 def _label(m: str, p: dict) -> str:

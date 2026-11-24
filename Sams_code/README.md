@@ -86,8 +86,7 @@ learned from the interleaved recordings, the female/male ones from each animal's
 See `lfish/machines.py`.
 
 ## Noise rule (current default, `machines.DEFAULT`)
-A transition is kept iff it is >= 2% of its context (below that = animal/observer error), is
-significantly more frequent than observer noise alone would make it (binomial test, noise 0.5,
-alpha 0.01, Bonferroni), and occurs in >= 2 recordings. Chosen with `noise_study.py`
-(synthetic known-answer test + real held-out lift). Keys with no surviving transition are reported
-as `dropped_keys` in `results_final/recommended.json`.
+A transition is kept iff it occurs in >= 2 recordings and is >= 5% of what follows its context; a rare
+behaviour is judged against twice its own base rate instead, so rare real habits survive. A binomial
+noise-null alternative (`method="binom"`) and a 2% floor variant were tried in `noise_study.py` and
+set aside; they remain selectable.
