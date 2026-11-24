@@ -1,13 +1,12 @@
 combined: 16 states (one per keystroke); every state is initial
-  after W (F:k17): W, E, H, J, C, M
-  after E (F:k18): W, E, Y, H, J, C, M
-  after Y (F:k21): E, Y, U, I, H, J, C, M
-  after I (F:k23): Y, I, H, J, C, M
-  after A (M:k30): W, E, Y, A, S, D, \, X, C
-  after S (M:k31): \, X
-  after D (M:k32): W, E, Y, I, A, D, H, \, X, C
+  after W (F:k17): W, J
+  after E (F:k18): W, E, C
+  after Y (F:k21): Y, U, I, H, C
+  after I (F:k23): Y, I, H
+  after A (M:k30): A, S, D, \, X, C
+  after D (M:k32): A, D, C
   after H (M:k35): W, E, Y, I, H, J, M
-  after J (M:k36): W, H, C
-  after \ (M:k43): U, A, S, D, \, X
-  after X (M:k45): \, Z, X
+  after J (M:k36): H, C
+  after \ (M:k43): U, \, X
+  after X (M:k45): Z, X
   after M (M:k50): W, E, Y, I, H, J, M

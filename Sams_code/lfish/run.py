@@ -41,7 +41,7 @@ GRID_QUICK = {
 }
 
 
-DEFAULT_TEACHER = dict(window=2, min_support=2, min_prob=0.05, method="ratio", share="to", rare_enrich=0.0)   # see README
+DEFAULT_TEACHER = dict(window=2, min_support=2, min_prob=0.10, method="ratio", share="to", rare_enrich=0.0)   # see README
 
 
 def _label(m: str, p: dict) -> str:
@@ -184,8 +184,10 @@ def main(argv=None):
     print(json.dumps({k: info[k] for k in ("files_found", "unique_sessions", "traces", "events")}))
 
     if a.final_only:
-        from .machines import build_three, write_machine, DEFAULT
+        from .machines import build_three, write_machine, write_interaction, DEFAULT
         three = build_three(traces)
+        irows = write_interaction(traces, three["combined"], a.out)
+        print(f"interaction: {len(irows)} cross-animal arrows -> {a.out}/automaton_interaction.*")
         info_m = {}
         for name, m in three.items():
             write_machine(name, m, a.out)

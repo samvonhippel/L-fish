@@ -37,12 +37,12 @@ KEY_LETTERS = {17: "W", 18: "E", 21: "Y", 22: "U", 23: "I", 30: "A", 31: "S", 32
 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 # Noise rule (see teachers.py): an arrow a->b is real iff it occurs in >= min_support different
-# recordings AND it carries >= min_prob (5%) of all the traffic ARRIVING at b (share="to":
+# recordings AND it carries >= min_prob (10%) of all the traffic ARRIVING at b (share="to":
 # count(a,b) / count(arrivals at b), whatever the source).  Because the yardstick is the target's
 # own traffic, every behaviour that is reached in some consistent way keeps a state (no key is
 # declared invalid), a stray route into a busy state is cut, and a rare behaviour is not penalised
 # for being rare.  Alternatives (share="from", method="binom") remain selectable; see noise_study.py.
-DEFAULT = dict(window=2, min_support=2, min_prob=0.05, method="ratio", share="to", rare_enrich=0.0)
+DEFAULT = dict(window=2, min_support=2, min_prob=0.10, method="ratio", share="to", rare_enrich=0.0)
 
 
 def project(traces: Sequence[Trace], role: str) -> List[Trace]:
@@ -166,7 +166,10 @@ def to_dot(dfa: DFA, title: str = "") -> str:
     for (q, a), r in sorted(dfa.delta.items()):
         if q == 0:
             continue
-        L.append(f'q{q} -> q{r} [color="{_color(a)}88"];')
+        if sym_of[q][0] != a[0]:        # the animals take turns: this arrow IS the interaction
+            L.append(f'q{q} -> q{r} [color="#222222",penwidth=1.6];')
+        else:                           # same animal acting again: pale, in that animal's colour
+            L.append(f'q{q} -> q{r} [color="{_color(a)}55"];')
     L.append('}')
     return "\n".join(L)
 
@@ -189,3 +192,65 @@ def write_machine(name: str, m: dict, out_dir: str) -> None:
               open(base + ".json", "w"), indent=1)
     if shutil.which("dot"):
         subprocess.run(["dot", "-Tpng", "-Gdpi=110", base + ".dot", "-o", base + ".png"], check=False)
+
+
+def write_interaction(traces: Sequence[Trace], combined: dict, out_dir: str) -> list:
+    import os
+    rows = interaction(traces, combined["dfa"])
+    base = os.path.join(out_dir, "automaton_interaction")
+    open(base + ".dot", "w").write(interaction_dot(rows))
+    json.dump(rows, open(base + ".json", "w"), indent=1)
+    if shutil.which("dot"):
+        subprocess.run(["dot", "-Tpng", "-Gdpi=110", base + ".dot", "-o", base + ".png"], check=False)
+    return rows
+
+
+def interaction(traces: Sequence[Trace], machine: DFA) -> list:
+    """The cross-animal arrows of the combined machine, with association strength.
+
+    For an arrow a->b between DIFFERENT animals (a female then b male, or the reverse):
+        count   how often b immediately followed a
+        cond    P(next = b | last = a)                      = count / (all events following a)
+        base    P(next = b) over all steps                   = arrivals(b) / all steps
+        lift    cond / base   (> 1: b follows a more often than its overall frequency predicts;
+                               this is the standard lag-sequential-analysis yardstick)
+    Only arrows that survived the noise rule (they are in `machine`) are reported.
+    """
+    from collections import Counter
+    pair, out, arr, steps = Counter(), Counter(), Counter(), 0
+    for t in traces:
+        for a, b in zip(t.symbols, t.symbols[1:]):
+            pair[(a, b)] += 1; out[a] += 1; arr[b] += 1; steps += 1
+    kept = {(q, a) for (q, a) in machine.delta if q != 0}
+    sym_of = {r: a for (q, a), r in machine.delta.items()}
+    rows = []
+    for (q, b) in kept:
+        a = sym_of[q]
+        if a[0] == b[0]:
+            continue
+        c = pair[(a, b)]
+        rows.append({"from": a, "to": b, "count": c, "cond": c / out[a],
+                     "lift": (c / out[a]) / (arr[b] / steps)})
+    return sorted(rows, key=lambda r: -r["lift"])
+
+
+def interaction_dot(rows: list) -> str:
+    """Two columns: female keystrokes on the left, male on the right.  Arrows crossing between
+    them are the interaction; width = how often, label = lift (x chance)."""
+    L = ['digraph G {', 'rankdir=LR; labelloc=t; fontname=Helvetica; nodesep=0.3; ranksep=3;',
+         'label="Interaction: who reacts to whom (arrow label = lift over chance)";',
+         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=true];',
+         'edge [fontname=Helvetica,fontsize=9];']
+    fem = sorted({r["from"] for r in rows if r["from"][0] == "F"} | {r["to"] for r in rows if r["to"][0] == "F"})
+    mal = sorted({r["from"] for r in rows if r["from"][0] == "M"} | {r["to"] for r in rows if r["to"][0] == "M"})
+    L.append('{rank=same; ' + " ".join(f'"{s}"' for s in fem) + '}')
+    L.append('{rank=same; ' + " ".join(f'"{s}"' for s in mal) + '}')
+    for s in fem + mal:
+        L.append(f'"{s}" [label="{_num(s)}", fillcolor="{_color(s)}"];')
+    mx = max((r["count"] for r in rows), default=1)
+    for r in rows:
+        col = MALE_COLOR if r["to"][0] == "M" else FEMALE_COLOR      # colour = the animal that REACTS
+        L.append(f'"{r["from"]}" -> "{r["to"]}" [color="{col}", penwidth={0.5 + 4.5 * r["count"] / mx:.2f}, '
+                 f'label="{r["lift"]:.1f}x"];')
+    L.append('}')
+    return "\n".join(L)

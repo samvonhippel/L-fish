@@ -1,0 +1,29 @@
+digraph G {
+rankdir=LR; labelloc=t; fontname=Helvetica; nodesep=0.3; ranksep=3;
+label="Interaction: who reacts to whom (arrow label = lift over chance)";
+node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=true];
+edge [fontname=Helvetica,fontsize=9];
+{rank=same; "F:k17" "F:k18" "F:k21" "F:k23"}
+{rank=same; "M:k35" "M:k36" "M:k46" "M:k50"}
+"F:k17" [label="W", fillcolor="#1f6fb2"];
+"F:k18" [label="E", fillcolor="#1f6fb2"];
+"F:k21" [label="Y", fillcolor="#1f6fb2"];
+"F:k23" [label="I", fillcolor="#1f6fb2"];
+"M:k35" [label="H", fillcolor="#d1603d"];
+"M:k36" [label="J", fillcolor="#d1603d"];
+"M:k46" [label="C", fillcolor="#d1603d"];
+"M:k50" [label="M", fillcolor="#d1603d"];
+"M:k50" -> "F:k18" [color="#1f6fb2", penwidth=4.88, label="4.0x"];
+"F:k17" -> "M:k36" [color="#d1603d", penwidth=1.35, label="3.8x"];
+"M:k50" -> "F:k21" [color="#1f6fb2", penwidth=5.00, label="3.7x"];
+"F:k23" -> "M:k35" [color="#d1603d", penwidth=2.75, label="3.4x"];
+"F:k21" -> "M:k46" [color="#d1603d", penwidth=0.52, label="3.3x"];
+"F:k18" -> "M:k46" [color="#d1603d", penwidth=0.52, label="2.9x"];
+"F:k21" -> "M:k35" [color="#d1603d", penwidth=2.92, label="2.9x"];
+"M:k50" -> "F:k23" [color="#1f6fb2", penwidth=3.00, label="2.5x"];
+"M:k50" -> "F:k17" [color="#1f6fb2", penwidth=2.41, label="2.4x"];
+"M:k35" -> "F:k17" [color="#1f6fb2", penwidth=1.62, label="2.1x"];
+"M:k35" -> "F:k23" [color="#1f6fb2", penwidth=1.79, label="1.9x"];
+"M:k35" -> "F:k18" [color="#1f6fb2", penwidth=1.86, label="1.8x"];
+"M:k35" -> "F:k21" [color="#1f6fb2", penwidth=2.02, label="1.8x"];
+}
