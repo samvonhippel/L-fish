@@ -1,0 +1,8 @@
+male: 11 states (one per keystroke); every state is initial
+  after A (M:k30): A, S, D, \, X, C
+  after D (M:k32): A, D, H, C
+  after H (M:k35): H, J, M
+  after J (M:k36): H, C
+  after \ (M:k43): U, \, X
+  after X (M:k45): Z, X
+  after M (M:k50): H, J, M
