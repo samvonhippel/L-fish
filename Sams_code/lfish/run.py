@@ -32,11 +32,11 @@ from .teachers import WindowTeacher, window_dfa
 from .traces import alphabet_of, build_traces, split_by_group
 
 GRID_FULL = {
-    "lstar": {"window": (2, 3), "min_prob": (0.0, 0.02, 0.05, 0.1, 0.15, 0.2), "min_support": (3,)},
+    "lstar": {"window": (2, 3), "min_prob": (0.0, 0.02, 0.05, 0.1, 0.15, 0.2), "min_support": (3,), "rare_enrich": (0.0, 2.0)},
     "alergia": {"alpha": (0.1, 0.2, 0.3, 0.5), "min_edge_prob": (0.0, 0.05, 0.1)},
 }
 GRID_QUICK = {
-    "lstar": {"window": (2, 3), "min_prob": (0.0, 0.05, 0.1), "min_support": (3,)},
+    "lstar": {"window": (2, 3), "min_prob": (0.0, 0.05, 0.1), "min_support": (3,), "rare_enrich": (0.0, 2.0)},
     "alergia": {"alpha": (0.2, 0.5), "min_edge_prob": (0.0, 0.05)},
 }
 
@@ -52,13 +52,13 @@ def run_split(args) -> List[dict]:
     rows = []
     for w in grid["lstar"]["window"]:
         for k in grid["lstar"]["min_support"]:
-            for p in grid["lstar"]["min_prob"]:
+            for p, re_ in [(p, r) for p in grid["lstar"]["min_prob"] for r in grid["lstar"]["rare_enrich"]]:
                 t0 = time.time()
-                teacher = WindowTeacher(tr, A, window=w, min_support=k, min_prob=p, seed=seed)
+                teacher = WindowTeacher(tr, A, window=w, min_support=k, min_prob=p, rare_enrich=re_, seed=seed)
                 L = LStar(A, teacher, ce_mode="rs")
                 dfa = L.run()
                 sc = score(dfa, te, seed=seed)
-                params = {"window": w, "min_prob": p, "min_support": k}
+                params = {"window": w, "min_prob": p, "min_support": k, "rare_enrich": re_}
                 rows.append({"corpus": corpus, "seed": seed, "method": "lstar", "config": _label("lstar", params),
                              **{f"p_{a}": b for a, b in params.items()}, **sc,
                              "membership_queries": L.n_membership, "equivalence_queries": L.n_equivalence,
@@ -110,7 +110,7 @@ def learn_final(config_row: dict, traces, seed: int = 0):
     params = dict(kv.split("=") for kv in cfg[cfg.index("(") + 1:-1].split(","))
     if config_row["method"] == "lstar":
         teacher = WindowTeacher(traces, A, window=int(params["window"]), min_support=int(params["min_support"]),
-                                min_prob=float(params["min_prob"]), seed=seed)
+                                min_prob=float(params["min_prob"]), rare_enrich=float(params.get("rare_enrich", 0)), seed=seed)
         return LStar(A, teacher, ce_mode="rs").run()
     m = Alergia(A, alpha=float(params["alpha"]), min_edge_prob=float(params["min_edge_prob"]))
     return m.fit([t.symbols for t in traces]).to_dfa()
@@ -147,6 +147,7 @@ def main(argv=None):
     ap.add_argument("--out", default="results")
     ap.add_argument("--seeds", type=int, default=6, help="number of random group-wise train/test splits")
     ap.add_argument("--test-fraction", type=float, default=0.25)
+    ap.add_argument("--min-file-share", type=float, default=0.0, help="drop keys in fewer than this share of files (0 = keep every behaviour)")
     ap.add_argument("--merge-gap", type=float, default=0.0, help="merge same-key re-presses closer than this many seconds")
     ap.add_argument("--collapse-repeats", action="store_true", help="collapse runs of the same behaviour")
     ap.add_argument("--quick", action="store_true")
@@ -159,7 +160,7 @@ def main(argv=None):
     seeds = 2 if a.quick else a.seeds
 
     sessions, dups = load_unique_sessions(a.root)
-    traces, rep = build_traces(sessions, merge_gap_s=a.merge_gap, collapse_repeats=a.collapse_repeats)
+    traces, rep = build_traces(sessions, merge_gap_s=a.merge_gap, collapse_repeats=a.collapse_repeats, min_file_share=a.min_file_share)
     corpora = {"joint": [t for t in traces if t.kind == "joint"], "solo": [t for t in traces if t.kind == "solo"]}
     info = {"files_found": len(sessions) + sum(len(v) for v in dups.values()), "unique_sessions": len(sessions),
             "traces": {k: len(v) for k, v in corpora.items()},

@@ -62,3 +62,12 @@ predictability is behaviour frequency and repetition, and 30-50% coding noise ca
 * The courtship corpus is small (30 trials), so differences under about 0.01 lift are not reliable.
 * Without a live teacher L* is not exact here: its equivalence check is a sample, so a
   pass is evidence, not proof.
+
+## All-data run (`results_all/`)
+Nothing is thrown away: every behaviour key is kept (`--min-file-share 0`), male-only files without a
+female partner are kept as solo traces, and the noise filter protects rare behaviours
+(`WindowTeacher(rare_enrich=2)`: a rare behaviour is judged against its own base rate, not the
+common-behaviour bar; a window must still occur in >= 2 recordings). Final automata in that folder:
+window 2, min_prob 0.05 (joint) / 0.1 (solo), min_support 2, rare_enrich 2 -> 14 / 9 states.
+Behaviours seen in only ONE recording (joint M:k22, solo M:k35) are the only ones left out; use
+min_support=1 to include them.

@@ -1,0 +1,15 @@
+DFA: 14 live states, start=q0, 14 accepting
+  q0*: F:k17->q1, F:k18->q2, F:k21->q4, F:k22->q7, F:k23->q6, M:k30->q5, M:k31->q12, M:k32->q12, M:k35->q8, M:k36->q10, M:k43->q9, M:k44->q3, M:k45->q11, M:k46->q13, M:k50->q8
+  q1*: F:k17->q1, F:k18->q2, M:k30->q5, M:k35->q8, M:k36->q10, M:k50->q8
+  q2*: F:k17->q1, F:k18->q2, F:k21->q4, M:k30->q5, M:k35->q8, M:k50->q8
+  q3*: M:k30->q5, M:k31->q12, M:k32->q12
+  q4*: F:k18->q2, F:k21->q4, F:k22->q7, F:k23->q6, M:k30->q5, M:k32->q12, M:k35->q8, M:k36->q10, M:k50->q8
+  q5*: F:k17->q1, F:k18->q2, F:k21->q4, F:k23->q6, M:k30->q5, M:k31->q12, M:k32->q12, M:k35->q8
+  q6*: F:k21->q4, F:k23->q6, M:k30->q5, M:k35->q8, M:k36->q10, M:k50->q8
+  q7*: M:k35->q8
+  q8*: F:k17->q1, F:k18->q2, F:k21->q4, F:k23->q6, M:k35->q8, M:k36->q10, M:k50->q8
+  q9*: F:k18->q2, F:k21->q4, M:k30->q5, M:k35->q8, M:k43->q9, M:k45->q11, M:k50->q8
+  q10*: F:k17->q1, F:k18->q2, F:k21->q4, F:k23->q6, M:k30->q5, M:k32->q12, M:k35->q8, M:k46->q13
+  q11*: F:k17->q1, F:k18->q2, F:k21->q4, F:k23->q6, M:k35->q8, M:k44->q3, M:k45->q11, M:k50->q8
+  q12*: F:k17->q1, F:k18->q2, F:k21->q4, F:k23->q6, M:k30->q5, M:k31->q12, M:k35->q8
+  q13*: F:k17->q1, F:k18->q2, F:k21->q4, F:k23->q6, M:k30->q5, M:k35->q8

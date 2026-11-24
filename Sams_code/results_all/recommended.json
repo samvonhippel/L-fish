@@ -1,0 +1,80 @@
+{
+  "joint_best": {
+    "corpus": "joint",
+    "config": "lstar(window=2,min_prob=0.05,min_support=3,rare_enrich=0.0)",
+    "method": "lstar",
+    "n_splits": 4,
+    "states_mean": 12.2,
+    "states_sd": 0.5,
+    "coverage": 0.9342,
+    "shuffled": 0.8365,
+    "lift_mean": 0.0977,
+    "lift_sd": 0.0064,
+    "final_states_all_data": 12
+  },
+  "joint_lstar": {
+    "corpus": "joint",
+    "config": "lstar(window=2,min_prob=0.05,min_support=3,rare_enrich=0.0)",
+    "method": "lstar",
+    "n_splits": 4,
+    "states_mean": 12.2,
+    "states_sd": 0.5,
+    "coverage": 0.9342,
+    "shuffled": 0.8365,
+    "lift_mean": 0.0977,
+    "lift_sd": 0.0064,
+    "final_states_all_data": 12
+  },
+  "joint_alergia": {
+    "corpus": "joint",
+    "config": "alergia(alpha=0.5,min_edge_prob=0.1)",
+    "method": "alergia",
+    "n_splits": 4,
+    "states_mean": 324.0,
+    "states_sd": 25.4,
+    "coverage": 0.9118,
+    "shuffled": 0.8884,
+    "lift_mean": 0.0234,
+    "lift_sd": 0.0024,
+    "final_states_all_data": 422
+  },
+  "solo_best": {
+    "corpus": "solo",
+    "config": "lstar(window=2,min_prob=0.1,min_support=3,rare_enrich=0.0)",
+    "method": "lstar",
+    "n_splits": 4,
+    "states_mean": 7.0,
+    "states_sd": 0.0,
+    "coverage": 0.87,
+    "shuffled": 0.7996,
+    "lift_mean": 0.0704,
+    "lift_sd": 0.0174,
+    "final_states_all_data": 7
+  },
+  "solo_lstar": {
+    "corpus": "solo",
+    "config": "lstar(window=2,min_prob=0.1,min_support=3,rare_enrich=0.0)",
+    "method": "lstar",
+    "n_splits": 4,
+    "states_mean": 7.0,
+    "states_sd": 0.0,
+    "coverage": 0.87,
+    "shuffled": 0.7996,
+    "lift_mean": 0.0704,
+    "lift_sd": 0.0174,
+    "final_states_all_data": 7
+  },
+  "solo_alergia": {
+    "corpus": "solo",
+    "config": "alergia(alpha=0.2,min_edge_prob=0.1)",
+    "method": "alergia",
+    "n_splits": 4,
+    "states_mean": 5.2,
+    "states_sd": 5.3,
+    "coverage": 0.7316,
+    "shuffled": 0.7092,
+    "lift_mean": 0.0224,
+    "lift_sd": 0.0258,
+    "final_states_all_data": 16
+  }
+}

@@ -42,13 +42,15 @@ class WindowTeacher:
 
     window       how many recent behaviours matter (context length = window-1)
     min_support  a window must occur in >= this many different recordings   (evidence)
+    rare_enrich  protects rare behaviours from min_prob: the bar for a window ending in
+                 behaviour b is min(min_prob, rare_enrich * base_rate(b)); 0 disables
     min_prob     a window must make up >= this fraction of what follows its context
                  (relative threshold: filters transitions that are rare *relative to their
                  context*, which is how coding noise looks; 0 disables)
     """
 
     def __init__(self, traces: Sequence[Trace], alphabet: Sequence[str], window: int = 3,
-                 min_support: int = 2, min_prob: float = 0.0, n_walks: int = 600,
+                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, n_walks: int = 600,
                  walk_len: Optional[int] = None, seed: int = 0):
         if window < 1:
             raise ValueError("window >= 1")
@@ -56,6 +58,7 @@ class WindowTeacher:
         self.window = window
         self.k = min_support
         self.min_prob = min_prob
+        self.rare_enrich = rare_enrich
         self.n_walks = n_walks
         self.walk_len = walk_len or 4 * window + 4
         self.seed = seed
@@ -79,7 +82,13 @@ class WindowTeacher:
             if len(g) != window or sup[g] < min_support:
                 continue
             ctx = occ[g[:-1]] if window > 1 else total
-            if ctx and c / ctx >= min_prob:
+            thr = min_prob
+            if rare_enrich and total:
+                # a rare behaviour is judged against ITS OWN base rate, not the common-behaviour
+                # bar: keep the window if it follows this context rare_enrich x more often than
+                # chance (noise lands anywhere at about the base rate; real habits do not)
+                thr = min(min_prob, rare_enrich * occ[g[-1:]] / total)
+            if ctx and c / ctx >= thr:
                 allowed.add(g)
         self.allowed = allowed
         # shorter strings are possible iff they can sit inside an allowed window

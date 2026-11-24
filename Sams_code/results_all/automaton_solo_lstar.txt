@@ -1,0 +1,10 @@
+DFA: 9 live states, start=q0, 9 accepting
+  q0*: M:k22->q1, M:k30->q2, M:k31->q3, M:k32->q4, M:k43->q5, M:k44->q7, M:k45->q6, M:k46->q7, M:k50->q8
+  q1*: M:k32->q4
+  q2*: M:k30->q2, M:k32->q4
+  q3*: M:k30->q2, M:k43->q5, M:k45->q6, M:k50->q8
+  q4*: M:k30->q2, M:k32->q4, M:k46->q7, M:k50->q8
+  q5*: M:k22->q1, M:k30->q2, M:k43->q5
+  q6*: M:k30->q2, M:k44->q7, M:k45->q6
+  q7*: M:k30->q2
+  q8*: M:k30->q2, M:k32->q4, M:k43->q5, M:k50->q8

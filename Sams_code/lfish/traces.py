@@ -104,7 +104,7 @@ def collapse_runs(syms: Sequence[str], times: Sequence[float]):
 
 
 def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse_repeats: bool = False,
-                 min_file_share: float = 0.02, min_len: int = 3, lag_s: float = 0.0
+                 min_file_share: float = 0.0, min_len: int = 2, lag_s: float = 0.0
                  ) -> Tuple[List[Trace], BuildReport]:
     """lag_s shifts the female clock relative to the male's (sensitivity analysis)."""
     report = BuildReport(n_sessions=len(sessions))
@@ -132,6 +132,12 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
             for m in g[side]:
                 if not females:                      # a male coded alone in the courtship folder
                     report.replicate_sessions.append(m.name)
+                    ev = _events(m, "M", rep["M"], merge_gap_s, report)
+                    sy = tuple(a for _, a in ev); tm = tuple(t for t, _ in ev)
+                    if collapse_repeats:
+                        sy, tm = collapse_runs(sy, tm)
+                    if len(sy) >= min_len:           # still data: keep it as a solo trace
+                        traces.append(Trace(f"{tid}:{side}:alone", tid, "solo", sy, tm, (m.name,)))
                     continue
                 f = females[0]
                 ev = [(t + lag_s, a) for t, a in _events(f, "F", rep["F"], merge_gap_s, report)]
