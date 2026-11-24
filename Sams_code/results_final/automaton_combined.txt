@@ -1,0 +1,17 @@
+combined: 16 states (one per keystroke); every state is initial
+  after F:k17: F:k17, F:k18, M:k30, M:k35, M:k36, M:k46, M:k50
+  after F:k18: F:k17, F:k18, F:k21, M:k30, M:k35, M:k46, M:k50
+  after F:k21: F:k18, F:k21, F:k22, F:k23, M:k30, M:k32, M:k35, M:k36, M:k46, M:k50
+  after F:k22: M:k35
+  after F:k23: F:k21, F:k23, M:k30, M:k35, M:k36, M:k46, M:k50
+  after M:k22: M:k32
+  after M:k30: M:k30, M:k31, M:k32, M:k43
+  after M:k31: M:k30, M:k43, M:k45
+  after M:k32: M:k30, M:k32, M:k43
+  after M:k35: F:k17, F:k18, F:k21, F:k23, M:k35, M:k36, M:k50
+  after M:k36: F:k17, F:k18, F:k21, F:k23, M:k30, M:k32, M:k35, M:k36, M:k46
+  after M:k43: M:k22, M:k30, M:k32, M:k43, M:k45
+  after M:k44: M:k30, M:k31, M:k45
+  after M:k45: M:k30, M:k43, M:k44, M:k45
+  after M:k46: F:k17, F:k18, F:k21, F:k23, M:k30, M:k35
+  after M:k50: F:k17, F:k18, F:k21, F:k23, M:k35, M:k36, M:k50

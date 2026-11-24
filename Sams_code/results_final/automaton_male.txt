@@ -1,0 +1,12 @@
+male: 11 states (one per keystroke); every state is initial
+  after M:k22: M:k32
+  after M:k30: M:k30, M:k31, M:k32, M:k43
+  after M:k31: M:k30, M:k35, M:k43, M:k45
+  after M:k32: M:k30, M:k32, M:k35, M:k43, M:k46
+  after M:k35: M:k35, M:k36, M:k50
+  after M:k36: M:k30, M:k32, M:k35, M:k36, M:k46
+  after M:k43: M:k30, M:k32, M:k43, M:k45
+  after M:k44: M:k30, M:k31, M:k45
+  after M:k45: M:k30, M:k43, M:k44, M:k45
+  after M:k46: M:k30, M:k35
+  after M:k50: M:k35, M:k36, M:k50

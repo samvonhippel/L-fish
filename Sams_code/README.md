@@ -78,3 +78,9 @@ files are the same courtship with her coding missing). Re-run any time on whatev
 the repo:  `./run.sh` (seconds, writes `results_final/automaton_all.{dot,json,txt}`) or
 `./run.sh --sweep` (minutes, full parameter sweep with held-out scoring). `--separate` restores
 the old two-automaton mode.
+
+## Three machines per run
+`./run.sh` now writes `results_final/automaton_{combined,female,male}.{dot,png,json,txt}`: one state per
+keystroke (label = key number, blue female / orange male), every state initial. The combined machine is
+learned from the interleaved recordings, the female/male ones from each animal's keystrokes alone.
+See `lfish/machines.py`.

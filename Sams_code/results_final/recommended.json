@@ -1,27 +1,28 @@
 {
-  "all": {
-    "states": 16,
-    "alphabet": [
-      "F:k17",
-      "F:k18",
-      "F:k21",
-      "F:k22",
-      "F:k23",
-      "M:k22",
-      "M:k30",
-      "M:k31",
-      "M:k32",
-      "M:k35",
-      "M:k36",
-      "M:k43",
-      "M:k44",
-      "M:k45",
-      "M:k46",
-      "M:k50"
-    ],
+  "params": {
     "window": 2,
     "min_support": 2,
     "min_prob": 0.05,
     "rare_enrich": 2.0
+  },
+  "machines": {
+    "combined": {
+      "states": 16,
+      "traces": 299,
+      "events": 82230,
+      "lstar_agrees": true
+    },
+    "female": {
+      "states": 5,
+      "traces": 60,
+      "events": 11370,
+      "lstar_agrees": true
+    },
+    "male": {
+      "states": 11,
+      "traces": 299,
+      "events": 70860,
+      "lstar_agrees": true
+    }
   }
 }

@@ -1,0 +1,6 @@
+female: 5 states (one per keystroke); every state is initial
+  after F:k17: F:k17, F:k18, F:k21
+  after F:k18: F:k17, F:k18, F:k21
+  after F:k21: F:k18, F:k21, F:k22, F:k23
+  after F:k22: F:k18, F:k21, F:k23
+  after F:k23: F:k18, F:k21, F:k23

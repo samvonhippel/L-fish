@@ -184,17 +184,15 @@ def main(argv=None):
     print(json.dumps({k: info[k] for k in ("files_found", "unique_sessions", "traces", "events")}))
 
     if a.final_only:
-        recs = {}
-        for corpus, tr in corpora.items():
-            A = alphabet_of(tr)
-            d = LStar(A, WindowTeacher(tr, A, **DEFAULT_TEACHER), ce_mode="rs").run().minimized()
-            open(os.path.join(a.out, f"automaton_{corpus}.dot"), "w").write(d.to_dot())
-            open(os.path.join(a.out, f"automaton_{corpus}.txt"), "w").write(d.describe())
-            json.dump(d.to_json(), open(os.path.join(a.out, f"automaton_{corpus}.json"), "w"), indent=1)
-            sc = score(d, split_by_group(tr, a.test_fraction, 0)[1], seed=0)   # (trained on all; indicative only)
-            recs[corpus] = {"states": d.n_states, "alphabet": list(A), **DEFAULT_TEACHER}
-            print(f"{corpus}: {d.n_states} states over {len(A)} behaviours -> {a.out}/automaton_{corpus}.*")
-        json.dump(recs, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
+        from .machines import build_three, write_machine, DEFAULT
+        three = build_three(traces)
+        info_m = {}
+        for name, m in three.items():
+            write_machine(name, m, a.out)
+            info_m[name] = {"states": m["dfa"].n_states - 1, "traces": m["n_traces"], "events": m["n_events"],
+                            "lstar_agrees": m["lstar_agrees"]}
+            print(f"{name}: {info_m[name]['states']} states (one per keystroke), L* agrees: {m['lstar_agrees']} -> {a.out}/automaton_{name}.*")
+        json.dump({"params": DEFAULT, "machines": info_m}, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
         return
     if a.reselect:
         agg = []
