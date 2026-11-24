@@ -1,17 +1,17 @@
 combined: 16 states (one per keystroke); every state is initial
-  after F:k17: F:k17, F:k18, M:k30, M:k35, M:k36, M:k46, M:k50
-  after F:k18: F:k17, F:k18, F:k21, M:k30, M:k35, M:k46, M:k50
-  after F:k21: F:k18, F:k21, F:k22, F:k23, M:k30, M:k32, M:k35, M:k36, M:k46, M:k50
-  after F:k22: M:k35
-  after F:k23: F:k21, F:k23, M:k30, M:k35, M:k36, M:k46, M:k50
-  after M:k22: M:k32
-  after M:k30: M:k30, M:k31, M:k32, M:k43
-  after M:k31: M:k30, M:k43, M:k45
-  after M:k32: M:k30, M:k32, M:k43
-  after M:k35: F:k17, F:k18, F:k21, F:k23, M:k35, M:k36, M:k50
-  after M:k36: F:k17, F:k18, F:k21, F:k23, M:k30, M:k32, M:k35, M:k36, M:k46
-  after M:k43: M:k22, M:k30, M:k32, M:k43, M:k45
-  after M:k44: M:k30, M:k31, M:k45
-  after M:k45: M:k30, M:k43, M:k44, M:k45
-  after M:k46: F:k17, F:k18, F:k21, F:k23, M:k30, M:k35
-  after M:k50: F:k17, F:k18, F:k21, F:k23, M:k35, M:k36, M:k50
+  after W (F:k17): W, E, A, H, J, C, M
+  after E (F:k18): W, E, Y, A, H, C, M
+  after Y (F:k21): E, Y, U, I, A, D, H, J, C, M
+  after U (F:k22): H
+  after I (F:k23): Y, I, A, H, J, C, M
+  after U (M:k22): D
+  after A (M:k30): A, S, D, \
+  after S (M:k31): A, \, X
+  after D (M:k32): A, D, \
+  after H (M:k35): W, E, Y, I, H, J, M
+  after J (M:k36): W, E, Y, I, A, D, H, J, C
+  after \ (M:k43): U, A, D, \, X
+  after Z (M:k44): A, S, X
+  after X (M:k45): A, \, Z, X
+  after C (M:k46): W, E, Y, I, A, H
+  after M (M:k50): W, E, Y, I, H, J, M

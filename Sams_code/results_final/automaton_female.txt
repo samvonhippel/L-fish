@@ -1,6 +1,6 @@
 female: 5 states (one per keystroke); every state is initial
-  after F:k17: F:k17, F:k18, F:k21
-  after F:k18: F:k17, F:k18, F:k21
-  after F:k21: F:k18, F:k21, F:k22, F:k23
-  after F:k22: F:k18, F:k21, F:k23
-  after F:k23: F:k18, F:k21, F:k23
+  after W (F:k17): W, E, Y
+  after E (F:k18): W, E, Y
+  after Y (F:k21): E, Y, U, I
+  after U (F:k22): E, Y, I
+  after I (F:k23): E, Y, I

@@ -25,6 +25,11 @@ from .lstar import LStar
 from .teachers import WindowTeacher
 from .traces import Trace, alphabet_of
 
+# DOS AT keyboard scan code (the number in the .CPR file) -> letter printed on that key
+# (same table as visualize_cpr.py).  Unknown codes fall back to the number.
+KEY_LETTERS = {17: "W", 18: "E", 21: "Y", 22: "U", 23: "I", 30: "A", 31: "S", 32: "D", 35: "H",
+               36: "J", 43: "\\", 44: "Z", 45: "X", 46: "C", 50: "M"}
+
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 DEFAULT = dict(window=2, min_support=2, min_prob=0.05, rare_enrich=2.0)
 
@@ -70,8 +75,14 @@ def build_three(traces: Sequence[Trace], params: dict = DEFAULT) -> Dict[str, di
     return out
 
 
+def key_letter(sym: str) -> str:
+    """'M:k35' -> 'H' (the keyboard letter); the role prefix is kept by colour, not by name."""
+    n = int(sym.split(":k")[1])
+    return KEY_LETTERS.get(n, str(n))
+
+
 def _num(sym: str) -> str:
-    return sym.split(":k")[1]
+    return key_letter(sym).replace("\\", "\\\\")      # escaped for graphviz
 
 
 def _color(sym: str) -> str:
@@ -107,9 +118,10 @@ def write_machine(name: str, m: dict, out_dir: str) -> None:
         names[r] = a
     lines = [f"{name}: {dfa.n_states - 1} states (one per keystroke); every state is initial"]
     for q in sorted(set(q for q, _ in dfa.delta) - {0}):
-        lines.append(f"  after {names[q]}: " + ", ".join(a for (s, a) in sorted(dfa.delta) if s == q))
+        lines.append(f"  after {key_letter(names[q])} ({names[q]}): " + ", ".join(key_letter(a) for (s, a) in sorted(dfa.delta) if s == q))
     open(base + ".txt", "w").write("\n".join(lines))
     json.dump({"states": {str(k): v for k, v in names.items()},
+               "key_letters": {str(k): v for k, v in KEY_LETTERS.items()},
                "transitions": [[names[q], a, names[r]] for (q, a), r in sorted(dfa.delta.items()) if q != 0]},
               open(base + ".json", "w"), indent=1)
     if shutil.which("dot"):

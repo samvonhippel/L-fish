@@ -1,12 +1,12 @@
 male: 11 states (one per keystroke); every state is initial
-  after M:k22: M:k32
-  after M:k30: M:k30, M:k31, M:k32, M:k43
-  after M:k31: M:k30, M:k35, M:k43, M:k45
-  after M:k32: M:k30, M:k32, M:k35, M:k43, M:k46
-  after M:k35: M:k35, M:k36, M:k50
-  after M:k36: M:k30, M:k32, M:k35, M:k36, M:k46
-  after M:k43: M:k30, M:k32, M:k43, M:k45
-  after M:k44: M:k30, M:k31, M:k45
-  after M:k45: M:k30, M:k43, M:k44, M:k45
-  after M:k46: M:k30, M:k35
-  after M:k50: M:k35, M:k36, M:k50
+  after U (M:k22): D
+  after A (M:k30): A, S, D, \
+  after S (M:k31): A, H, \, X
+  after D (M:k32): A, D, H, \, C
+  after H (M:k35): H, J, M
+  after J (M:k36): A, D, H, J, C
+  after \ (M:k43): A, D, \, X
+  after Z (M:k44): A, S, X
+  after X (M:k45): A, \, Z, X
+  after C (M:k46): A, H
+  after M (M:k50): H, J, M
