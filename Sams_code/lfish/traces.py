@@ -1,0 +1,177 @@
+"""
+traces.py - turn parsed CPR sessions into behaviour *traces* (sequences of opaque symbols).
+
+What the repo's data actually is (established by audit, see docs):
+  * Each file records ONE animal: behaviours never overlap in time within a file.
+  * A courtship trial (COURT) = a female file + a left-male file + a right-male file, all
+    covering the same 30-minute window (matched by tank, female, date and clock window).
+  * PARENT and PCOURT sessions are a single male on his own (no partner).
+
+A *joint trace* interleaves the partner files of one trial by onset time and tags each
+symbol with who produced it ("F:k17", "M:k30").  That is the sheet's I/O machine
+P = (I, O, S, T) read as one DFA over  Sigma = I union O:  an F-symbol is an input to the
+male, an M-symbol is his output.  A *solo trace* is a male alone ("M:k30" only).
+
+Behaviours stay opaque key codes.  No key-to-behaviour mapping is used anywhere.
+"""
+from __future__ import annotations
+
+import random
+import re
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from .cpr import Session
+
+
+@dataclass
+class Trace:
+    id: str
+    group: str                      # trials / animals that must not straddle train and test
+    kind: str                       # "joint" (female + male), "solo" (male alone)
+    symbols: Tuple[str, ...]
+    times: Tuple[float, ...]        # onset time in seconds, aligned with symbols
+    source_files: Tuple[str, ...] = ()
+
+    def __len__(self):
+        return len(self.symbols)
+
+
+@dataclass
+class BuildReport:
+    n_sessions: int = 0
+    n_traces: int = 0
+    dropped_off_repertoire: Counter = field(default_factory=Counter)   # (role, key) -> events
+    merged_repeats: int = 0
+    replicate_sessions: List[str] = field(default_factory=list)
+    unpaired: List[str] = field(default_factory=list)
+
+
+def _window(header: str):
+    m = re.search(r"(\d{1,2}-\d{1,2}-\d{2}),\s*([\d:]+-[\d:]+)", header)
+    return m.groups() if m else (None, None)
+
+
+def role_of(s: Session) -> str:
+    """'F' for a female's file, 'M' for a male's (from the header; the keys are not used)."""
+    return "M" if s.meta.get("male_side") else ("F" if "female" in s.header.lower() and s.phase == "COURT" else "M")
+
+
+def repertoire(sessions: Sequence[Session], min_file_share: float = 0.02) -> Dict[str, set]:
+    """Keys each role is *normally* coded with: keys present in >= min_file_share of that
+    role's files.  Stray keys outside it (observer slips) are dropped as noise."""
+    files: Dict[str, int] = Counter()
+    seen: Dict[str, Counter] = defaultdict(Counter)
+    for s in sessions:
+        r = role_of(s)
+        files[r] += 1
+        for k in {i.key for i in s.intervals}:
+            seen[r][k] += 1
+    return {r: {k for k, c in seen[r].items() if c / files[r] >= min_file_share} for r in files}
+
+
+def _events(s: Session, role: str, rep: set, merge_gap_s: float, report: BuildReport):
+    """Onsets (time_s, 'R:key') for one file, after repertoire filtering and bounce merging."""
+    ivs = sorted(s.intervals, key=lambda i: (i.start, i.end))
+    kept = []
+    for iv in ivs:
+        if iv.key not in rep:
+            report.dropped_off_repertoire[(role, iv.key)] += 1
+            continue
+        kept.append(iv)
+    out = []
+    prev = None
+    for iv in kept:
+        if (prev is not None and merge_gap_s > 0 and iv.key == prev.key
+                and (iv.start - prev.end) / s.ticks_per_second <= merge_gap_s):
+            report.merged_repeats += 1          # same key pressed again almost at once:
+            prev = iv                            # treat as one bout (extend, no new onset)
+            continue
+        out.append((iv.start / s.ticks_per_second, f"{role}:{iv.key}"))
+        prev = iv
+    return out
+
+
+def collapse_runs(syms: Sequence[str], times: Sequence[float]):
+    """Collapse runs of the identical symbol into one (bout-level view)."""
+    os_, ot = [], []
+    for a, t in zip(syms, times):
+        if not os_ or os_[-1] != a:
+            os_.append(a)
+            ot.append(t)
+    return tuple(os_), tuple(ot)
+
+
+def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse_repeats: bool = False,
+                 min_file_share: float = 0.02, min_len: int = 3, lag_s: float = 0.0
+                 ) -> Tuple[List[Trace], BuildReport]:
+    """lag_s shifts the female clock relative to the male's (sensitivity analysis)."""
+    report = BuildReport(n_sessions=len(sessions))
+    rep = repertoire(sessions, min_file_share)
+    traces: List[Trace] = []
+
+    court = [s for s in sessions if s.phase == "COURT"]
+    trials: Dict[tuple, Dict[str, list]] = defaultdict(lambda: {"F": [], "L": [], "R": []})
+    for s in court:
+        d, w = _window(s.header)
+        key = (s.meta.get("tank"), s.meta.get("female"), d, w)
+        if role_of(s) == "F":
+            trials[key]["F"].append(s)
+        elif s.meta.get("male_side") == "left":
+            trials[key]["L"].append(s)
+        elif s.meta.get("male_side") == "right":
+            trials[key]["R"].append(s)
+        else:
+            report.unpaired.append(s.name)
+
+    for key, g in sorted(trials.items(), key=lambda kv: str(kv[0])):
+        tid = "trial[" + "|".join(str(x) for x in key) + "]"
+        females = [s for s in g["F"] if s.intervals]
+        for side in ("L", "R"):
+            for m in g[side]:
+                if not females:                      # a male coded alone in the courtship folder
+                    report.replicate_sessions.append(m.name)
+                    continue
+                f = females[0]
+                ev = [(t + lag_s, a) for t, a in _events(f, "F", rep["F"], merge_gap_s, report)]
+                ev += _events(m, "M", rep["M"], merge_gap_s, report)
+                ev.sort(key=lambda x: (x[0], x[1]))            # tie: deterministic by label
+                syms = tuple(a for _, a in ev)
+                times = tuple(t for t, _ in ev)
+                if collapse_repeats:
+                    syms, times = collapse_runs(syms, times)
+                if len(syms) >= min_len:
+                    traces.append(Trace(f"{tid}:{side}", tid, "joint", syms, times, (f.name, m.name)))
+
+    for s in sessions:
+        if s.phase == "COURT":
+            continue
+        ev = _events(s, "M", rep["M"], merge_gap_s, report)
+        syms = tuple(a for _, a in ev)
+        times = tuple(t for t, _ in ev)
+        if collapse_repeats:
+            syms, times = collapse_runs(syms, times)
+        if len(syms) >= min_len:
+            grp = f"{s.phase}:tank{s.meta.get('tank')}:{s.meta.get('male_side')}:trial{s.meta.get('trial')}"
+            traces.append(Trace(f"{s.phase}:{s.name}", grp, "solo", syms, times, (s.name,)))
+    report.n_traces = len(traces)
+    return traces, report
+
+
+def split_by_group(traces: Sequence[Trace], test_fraction: float = 0.25, seed: int = 0
+                   ) -> Tuple[List[Trace], List[Trace]]:
+    """Group-wise split: all traces of one trial/animal land on the same side, so a female
+    who appears in both her partners' traces can never leak from train into test."""
+    groups = sorted({t.group for t in traces})
+    rng = random.Random(seed)
+    rng.shuffle(groups)
+    n_test = max(1, round(test_fraction * len(groups)))
+    test_groups = set(groups[:n_test])
+    train = [t for t in traces if t.group not in test_groups]
+    test = [t for t in traces if t.group in test_groups]
+    return train, test
+
+
+def alphabet_of(traces: Sequence[Trace]) -> Tuple[str, ...]:
+    return tuple(sorted({a for t in traces for a in t.symbols}))

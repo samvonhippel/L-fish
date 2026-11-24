@@ -1,0 +1,104 @@
+{
+  "files_found": 877,
+  "unique_sessions": 330,
+  "traces": {
+    "joint": 60,
+    "solo": 236
+  },
+  "events": {
+    "joint": 29485,
+    "solo": 52253
+  },
+  "alphabet": {
+    "joint": [
+      "F:k17",
+      "F:k18",
+      "F:k21",
+      "F:k22",
+      "F:k23",
+      "M:k30",
+      "M:k31",
+      "M:k32",
+      "M:k35",
+      "M:k36",
+      "M:k43",
+      "M:k44",
+      "M:k45",
+      "M:k46",
+      "M:k50"
+    ],
+    "solo": [
+      "M:k30",
+      "M:k31",
+      "M:k32",
+      "M:k43",
+      "M:k44",
+      "M:k45",
+      "M:k46",
+      "M:k50"
+    ]
+  },
+  "dropped_off_repertoire_events": {
+    "M:k22": 10
+  },
+  "replicate_files_set_aside": [
+    "FL62151.CPR",
+    "FVH2-16R.CPR",
+    "FVHR151S.CPR"
+  ],
+  "replicate_noise": [
+    {
+      "a": "RT562151.CPR",
+      "b": "FVH2-16R.CPR",
+      "len_a": 183,
+      "len_b": 176,
+      "match": 108,
+      "substitution": 62,
+      "deletion": 13,
+      "insertion": 6,
+      "edit_distance": 81,
+      "disagreement": 0.4426229508196721
+    },
+    {
+      "a": "RT562151.CPR",
+      "b": "FVHR151S.CPR",
+      "len_a": 183,
+      "len_b": 206,
+      "match": 148,
+      "substitution": 30,
+      "deletion": 5,
+      "insertion": 28,
+      "edit_distance": 63,
+      "disagreement": 0.3058252427184466
+    },
+    {
+      "a": "LT562151.CPR",
+      "b": "FL62151.CPR",
+      "len_a": 124,
+      "len_b": 100,
+      "match": 69,
+      "substitution": 24,
+      "deletion": 31,
+      "insertion": 7,
+      "edit_distance": 62,
+      "disagreement": 0.5
+    },
+    {
+      "a": "FVH2-16R.CPR",
+      "b": "FVHR151S.CPR",
+      "len_a": 176,
+      "len_b": 206,
+      "match": 137,
+      "substitution": 30,
+      "deletion": 9,
+      "insertion": 39,
+      "edit_distance": 78,
+      "disagreement": 0.3786407766990291
+    }
+  ],
+  "options": {
+    "merge_gap_s": 0.0,
+    "collapse_repeats": false,
+    "seeds": 6
+  }
+}

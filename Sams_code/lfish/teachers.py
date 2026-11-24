@@ -1,0 +1,169 @@
+"""
+teachers.py - answering L*'s questions from recorded data.
+
+L* needs a teacher that can answer  "is this behaviour sequence possible?"  for ANY sequence,
+including ones nobody ever recorded.  A pile of recordings cannot do that by itself, so we
+define a precise, generalising notion of "possible" from the data:
+
+    The (k, p, window) language of a corpus:
+        w is possible  iff  every block of `window` consecutive behaviours in w is an
+        *allowed window*: it occurs in at least k different recordings AND makes up at
+        least a fraction p of the occurrences of its (window-1)-behaviour context.
+        (A string shorter than the window is possible iff it fits inside an allowed window.)
+
+  * k filters one-off slips; p filters transitions that are rare relative to their context,
+    which is what coding noise looks like when it is spread over all behaviours.  On this
+    data (30-50% disagreement between two codings of the same session) p matters far more
+    than k: with tens of thousands of events almost every pair of behaviours occurs
+    dozens of times, so an absolute count removes nothing.
+  * the window is how much recent history the animal is allowed to "remember"; strings longer
+    than the window are possible if every window-sized piece is.  So the language is infinite
+    and generalises beyond what was recorded.
+  * the language is closed under taking substrings, so "every state is initial": a recording
+    may begin anywhere.
+
+Equivalence queries cannot be exact (no oracle), so they are answered by testing the
+hypothesis on (a) every supported block and (b) random walks through the language, with a
+few random wrong-way steps to probe the boundary.  This is Angluin's sampling-based
+equivalence test; a pass is statistical evidence, not proof.
+"""
+from __future__ import annotations
+
+import random
+from collections import Counter
+from typing import Dict, Optional, Sequence, Tuple
+
+from .automata import DFA, Word
+from .traces import Trace
+
+
+class WindowTeacher:
+    """See module docstring.  Parameters:
+
+    window       how many recent behaviours matter (context length = window-1)
+    min_support  a window must occur in >= this many different recordings   (evidence)
+    min_prob     a window must make up >= this fraction of what follows its context
+                 (relative threshold: filters transitions that are rare *relative to their
+                 context*, which is how coding noise looks; 0 disables)
+    """
+
+    def __init__(self, traces: Sequence[Trace], alphabet: Sequence[str], window: int = 3,
+                 min_support: int = 2, min_prob: float = 0.0, n_walks: int = 600,
+                 walk_len: Optional[int] = None, seed: int = 0):
+        if window < 1:
+            raise ValueError("window >= 1")
+        self.alphabet = tuple(alphabet)
+        self.window = window
+        self.k = min_support
+        self.min_prob = min_prob
+        self.n_walks = n_walks
+        self.walk_len = walk_len or 4 * window + 4
+        self.seed = seed
+        self.n_membership = 0
+        self.n_equivalence = 0
+        occ: Counter = Counter()          # occurrences of every n-gram, n <= window
+        sup: Counter = Counter()          # number of distinct recordings containing it
+        total = 0
+        for t in traces:
+            s = t.symbols
+            total += len(s)
+            seen = set()
+            for n in range(1, window + 1):
+                for i in range(len(s) - n + 1):
+                    g = s[i:i + n]
+                    occ[g] += 1
+                    seen.add(g)
+            sup.update(seen)
+        allowed = set()
+        for g, c in occ.items():
+            if len(g) != window or sup[g] < min_support:
+                continue
+            ctx = occ[g[:-1]] if window > 1 else total
+            if ctx and c / ctx >= min_prob:
+                allowed.add(g)
+        self.allowed = allowed
+        # shorter strings are possible iff they can sit inside an allowed window
+        factors = set()
+        for g in allowed:
+            for a in range(len(g)):
+                for b in range(a + 1, len(g) + 1):
+                    factors.add(g[a:b])
+        self.factors = factors
+        self.supported = sorted(allowed)
+
+    # ------------------------------------------------------------------ MQ
+    def possible(self, w: Word) -> bool:
+        if not w:
+            return True
+        n = self.window
+        if len(w) < n:
+            return w in self.factors
+        A = self.allowed
+        return all(w[i:i + n] in A for i in range(len(w) - n + 1))
+
+    def membership(self, w: Word) -> bool:
+        self.n_membership += 1
+        return self.possible(w)
+
+    # ------------------------------------------------------------------ EQ
+    def _first_disagreement(self, hyp: DFA, w: Word) -> Optional[Word]:
+        """Shortest prefix of w on which hyp and the teacher disagree (None if none)."""
+        q = hyp.start
+        if (q in hyp.accepting) != self.possible(()):
+            return ()
+        for i, a in enumerate(w):
+            q = hyp.delta.get((q, a))
+            p = w[:i + 1]
+            if (q is not None and q in hyp.accepting) != self.possible(p):
+                return p
+            if q is None and not self.possible(p):
+                return None            # both reject from here on (language is prefix-closed)
+        return None
+
+    def equivalence(self, hyp: DFA) -> Optional[Word]:
+        self.n_equivalence += 1
+        # (a) systematic: hypothesis must accept every supported block
+        for g in self.supported:
+            ce = self._first_disagreement(hyp, g)
+            if ce is not None:
+                return ce
+        # (b) random walks along the language, with occasional off-language probes
+        rng = random.Random(self.seed * 1_000_003 + self.n_equivalence)
+        for _ in range(self.n_walks):
+            w: Word = ()
+            for _ in range(self.walk_len):
+                allowed = [a for a in self.alphabet if self.possible(w + (a,))]
+                if not allowed or rng.random() < 0.15:
+                    a = rng.choice(self.alphabet)          # probe the boundary
+                else:
+                    a = rng.choice(allowed)
+                w = w + (a,)
+                ce = self._first_disagreement(hyp, w)
+                if ce is not None:
+                    return ce
+                if not self.possible(w):
+                    break
+        return None
+
+
+def window_dfa(teacher: WindowTeacher) -> DFA:
+    """The (k, window) language built DIRECTLY, with no queries: a state is the last
+    (window-1) behaviours.  It is the same language L* learns from WindowTeacher, so
+    minimising it must give exactly L*'s answer (checked in tests).  L* is not needed to
+    get this automaton from a fixed corpus; it matters when the teacher is something you
+    can only ask (a person, a simulator, a trained model)."""
+    n = teacher.window
+    ids: Dict[Word, int] = {(): 0}
+    todo = [()]
+    delta = {}
+    while todo:
+        ctx = todo.pop()
+        for a in teacher.alphabet:
+            if not teacher.possible(ctx + (a,)):
+                continue
+            nxt = (ctx + (a,))[-(n - 1):] if n > 1 else ()
+            if nxt not in ids:
+                ids[nxt] = len(ids)
+                todo.append(nxt)
+            delta[(ids[ctx], a)] = ids[nxt]
+    return DFA(teacher.alphabet, 0, delta, None, len(ids))

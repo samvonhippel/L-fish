@@ -1,0 +1,7 @@
+DFA: 6 live states, start=q0, 6 accepting
+  q0*: M:k30->q1, M:k31->q2, M:k32->q1, M:k43->q2, M:k44->q4, M:k45->q3, M:k46->q4, M:k50->q5
+  q1*: M:k30->q1, M:k32->q1
+  q2*: M:k30->q1, M:k43->q2
+  q3*: M:k30->q1, M:k45->q3
+  q4*: M:k30->q1
+  q5*: M:k30->q1, M:k32->q1, M:k43->q2
