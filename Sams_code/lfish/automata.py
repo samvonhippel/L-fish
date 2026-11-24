@@ -81,7 +81,10 @@ class DFA:
         return DFA(self.alphabet, 0, delta, [ren[q] for q in live if q in self.accepting], len(live))
 
     def minimized(self) -> "DFA":
-        """Moore partition refinement on the live part (missing transitions = dead)."""
+        """Moore partition refinement on the live part (missing transitions = dead).
+        Start with two blocks (accepting / not) plus a dead sink; repeatedly split blocks whose
+        members send some symbol to different blocks; stop when nothing splits.  The blocks
+        are the Myhill-Nerode classes, i.e. the states of the smallest equivalent DFA."""
         t = self.trimmed()
         n = t.n_states
         dead = n
@@ -170,6 +173,10 @@ def explained_fraction(dfa: DFA, seq: Sequence[Symbol], any_start: bool = True,
     With any_start=False the recording must begin in the start state.
     Returns 1 - skips/len(seq)  (1.0 for an empty sequence).
     """
+    # DP over (position, state): cur[q] = fewest skipped events so far if the animal is in q.
+    # Following an arrow is free; an event with no arrow is "unexplained" (observer error or
+    # a behaviour the model never saw) and costs 1, after which we may resume in ANY state
+    # ("every state is initial").  This makes scoring robust to isolated coding noise.
     t = dfa.trimmed()
     n = t.n_states
     if not seq:

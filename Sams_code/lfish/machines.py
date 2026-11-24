@@ -5,12 +5,17 @@ machines.py - the three state machines the program produces from every re-run:
     female     the female's own automaton, learned from her keystrokes only
     male       the male's own automaton, learned from his keystrokes only
 
-In all three a state IS the last keystroke ("what did the animal just do?"), so there is exactly one
-state per keystroke.  That is what a window-2 corpus language is (see teachers.py): the next
-keystroke is allowed iff the pair (last, next) is an allowed window.  It is the same language L*
-learns, with equivalent states (e.g. two keys with identical futures) kept apart so every
-keystroke has its own node; `lstar_agrees` verifies this against a real L* run.
-Every state is initial (a recording may start anywhere), so no start node is drawn.
+PIPELINE (this is what produces them):
+  recordings --(traces.py: clean, pair, interleave)--> traces
+  traces --(teachers.py: noise-cleaned "possible behaviour" language)--> teacher
+  teacher --(lstar.py: Angluin's L*, Rivest-Schapire counterexamples)--> minimal DFA
+  minimal DFA --(unfold)--> one state per keystroke  --> drawing (letters, colours)
+L* is the learner for all three machines.  Two safety checks are recorded per machine:
+`unfold_lossless` (unfolding changed no accepted sequence) and `lstar_agrees` (L*'s answer equals
+an independent direct construction of the same language).
+
+With window 2 a state is just the last keystroke, which is why one state per keystroke is a
+faithful picture.  Every state is initial (a recording may start anywhere), so no start node is drawn.
 """
 from __future__ import annotations
 
@@ -45,33 +50,83 @@ def project(traces: Sequence[Trace], role: str) -> List[Trace]:
     return out
 
 
-def key_machine(traces: Sequence[Trace], params: dict = DEFAULT, seed: int = 0):
-    """Return (dfa, teacher): states = last keystroke; state 0 = 'nothing yet'."""
+def unfold(dfa: DFA) -> DFA:
+    """Give every keystroke its own state, starting from an L* result.
+
+    L* returns a MINIMAL automaton: states with identical futures are merged (e.g. two keys
+    that can be followed by exactly the same keys become ONE state).  For reading the picture
+    we want one state per keystroke instead.  The unfolding is lossless: a new state is a pair
+    (L* state reached, keystroke that led there), and it has exactly the outgoing arrows of the
+    L* state it came from.  So the unfolded machine accepts exactly the same sequences
+    (checked in `build_three` with `equivalent`).  State 0 is the empty history ("nothing
+    pressed yet"); because every state is initial it is not drawn.
+    """
+    t = dfa.trimmed()
+    ids = {("start", None): 0}                    # (L* state, entering keystroke) -> new state
+    todo = [(t.start, None)]
+    delta = {}
+    while todo:
+        node = todo.pop()
+        q = node[0]
+        src = ids[("start", None)] if node == (t.start, None) else ids[node]
+        for a in t.alphabet:
+            r = t.delta.get((q, a))
+            if r is None:
+                continue                          # arrow absent from L*'s answer: keep it absent
+            tgt = (r, a)
+            if tgt not in ids:
+                ids[tgt] = len(ids)
+                todo.append(tgt)
+            delta[(src, a)] = ids[tgt]
+    return DFA(t.alphabet, 0, delta, None, len(ids))
+
+
+def learn_machine(traces: Sequence[Trace], params: dict = DEFAULT, seed: int = 0):
+    """Learn ONE machine with L*, then unfold it to one state per keystroke.
+
+    1. Build the teacher from the (noise-cleaned) recordings: WindowTeacher.  Its parameters
+       (min_support, min_prob, rare_enrich) ARE the noise cleaning, see teachers.py.
+    2. Run Angluin's L* (Rivest-Schapire counterexamples) against that teacher.
+    3. Unfold the minimal result so each keystroke has a state of its own.
+    Returns (machine, lstar_result, teacher, learner).
+    """
     A = alphabet_of(traces)
     teacher = WindowTeacher(traces, A, seed=seed, **params)
+    learner = LStar(A, teacher, ce_mode="rs")
+    result = learner.run()
+    return unfold(result), result, teacher, learner
+
+
+def window_reference(teacher: WindowTeacher) -> DFA:
+    """INDEPENDENT construction of the same language without L*, used only to check L*.
+    With window 2 the language is 'a pair (last, next) is allowed', so a state is simply
+    the last keystroke."""
     ids: Dict[str, int] = {None: 0}
-    for a in A:
+    for a in teacher.alphabet:
         ids[a] = len(ids)
     delta = {}
-    for a in A:                                   # first keystroke: anything seen
+    for a in teacher.alphabet:
         if teacher.possible((a,)):
             delta[(0, a)] = ids[a]
-    for g in teacher.allowed:                     # window 2: (last, next)
+    for g in teacher.allowed:
         delta[(ids[g[0]], g[1])] = ids[g[1]]
-    return DFA(A, 0, delta, None, len(ids)), teacher
-
-
-def lstar_agrees(dfa: DFA, teacher: WindowTeacher) -> bool:
-    ref = LStar(teacher.alphabet, teacher, ce_mode="rs").run()
-    return equivalent(dfa.trimmed().minimized(), ref.trimmed().minimized()) is None
+    return DFA(teacher.alphabet, 0, delta, None, len(ids))
 
 
 def build_three(traces: Sequence[Trace], params: dict = DEFAULT) -> Dict[str, dict]:
+    """The three machines: combined (both animals interleaved), female only, male only.
+    Female/male-only machines are learned from each animal's keystrokes alone (`project`)."""
     out = {}
     for name, tr in (("combined", list(traces)), ("female", project(traces, "F")), ("male", project(traces, "M"))):
-        dfa, teacher = key_machine(tr, params)
-        out[name] = {"dfa": dfa, "teacher": teacher, "n_traces": len(tr), "n_events": sum(len(t) for t in tr),
-                     "lstar_agrees": lstar_agrees(dfa, teacher)}
+        machine, result, teacher, learner = learn_machine(tr, params)
+        ref = window_reference(teacher)
+        out[name] = {"dfa": machine, "teacher": teacher, "n_traces": len(tr), "n_events": sum(len(t) for t in tr),
+                     "lstar_states": result.trimmed().minimized().n_states,
+                     "membership_queries": learner.n_membership, "equivalence_queries": learner.n_equivalence,
+                     # safety checks: unfolding changed nothing, and L* matches the direct construction
+                     "unfold_lossless": equivalent(machine.trimmed().minimized(), result.trimmed().minimized()) is None,
+                     "lstar_agrees": equivalent(ref.trimmed().minimized(), result.trimmed().minimized()) is None,
+                     "one_state_per_key": machine.n_states - 1 == len(alphabet_of(tr))}
     return out
 
 

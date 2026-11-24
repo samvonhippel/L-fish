@@ -12,7 +12,18 @@ symbol with who produced it ("F:k17", "M:k30").  That is the sheet's I/O machine
 P = (I, O, S, T) read as one DFA over  Sigma = I union O:  an F-symbol is an input to the
 male, an M-symbol is his output.  A *solo trace* is a male alone ("M:k30" only).
 
-Behaviours stay opaque key codes.  No key-to-behaviour mapping is used anywhere.
+Behaviours stay opaque key codes inside the learners; the keyboard letter is only a display
+label added when pictures are drawn (machines.py).  No behaviour meaning is assumed.
+
+NOISE CLEANING that happens here (the rest is in teachers.py):
+  * duplicate files are removed by content hash (cpr.load_unique_sessions);
+  * `merge_gap_s`  merges a key re-pressed within a few seconds (bounce / double entry);
+  * `collapse_repeats` turns "A A A" into "A" (default off);
+  * `min_file_share` drops keys present in almost no files (default 0 = keep every key,
+    so rare real behaviours are never discarded here);
+  * recordings are split train/test BY TRIAL (split_by_group) so a female seen in two
+    males' traces can never leak from training into testing.
+Best practice: every cleaning step is a named, reported option, never a silent edit.
 """
 from __future__ import annotations
 
@@ -103,6 +114,10 @@ def collapse_runs(syms: Sequence[str], times: Sequence[float]):
     return tuple(os_), tuple(ot)
 
 
+# build_traces: the whole "recordings -> sequences" step.
+#   COURT trials: pair the female file with each male file of the same tank/female/date/clock
+#   window, merge their events by onset time (ties broken by label so the result is
+#   deterministic), tag each event F:/M:.   Everything else: one male alone (M: only).
 def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse_repeats: bool = False,
                  min_file_share: float = 0.0, min_len: int = 2, lag_s: float = 0.0
                  ) -> Tuple[List[Trace], BuildReport]:

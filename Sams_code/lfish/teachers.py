@@ -77,6 +77,16 @@ class WindowTeacher:
                     occ[g] += 1
                     seen.add(g)
             sup.update(seen)
+        # ---- NOISE CLEANING: decide which windows (n-grams) count as real behaviour ----------
+        # Three filters, all relative to how often things happen so rare-but-real behaviours
+        # survive while random coding slips do not:
+        #   1. min_support: the window must occur in >= k DIFFERENT recordings (one observer
+        #      slip or one odd session cannot create a rule);
+        #   2. min_prob: the window must be >= p of what follows its context (a transition
+        #      that is a tiny share of its context is what spread-out noise looks like);
+        #   3. rare_enrich: for a RARE behaviour the bar of (2) is replaced by "twice its base
+        #      rate" so it is kept when it clusters after particular behaviours (a habit) but
+        #      dropped when it appears anywhere at chance level (noise).
         allowed = set()
         for g, c in occ.items():
             if len(g) != window or sup[g] < min_support:
@@ -130,6 +140,10 @@ class WindowTeacher:
         return None
 
     def equivalence(self, hyp: DFA) -> Optional[Word]:
+        """Equivalence query.  With a corpus there is no oracle, so (as Angluin proposed) test
+        the hypothesis on samples: (a) every allowed window, (b) random walks through the
+        allowed language with ~15% wrong-way steps.  Returns the shortest disagreeing prefix.
+        Passing is statistical evidence, not proof."""
         self.n_equivalence += 1
         # (a) systematic: hypothesis must accept every supported block
         for g in self.supported:

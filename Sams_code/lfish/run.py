@@ -190,8 +190,10 @@ def main(argv=None):
         for name, m in three.items():
             write_machine(name, m, a.out)
             info_m[name] = {"states": m["dfa"].n_states - 1, "traces": m["n_traces"], "events": m["n_events"],
-                            "lstar_agrees": m["lstar_agrees"]}
-            print(f"{name}: {info_m[name]['states']} states (one per keystroke), L* agrees: {m['lstar_agrees']} -> {a.out}/automaton_{name}.*")
+                            "lstar_states": m["lstar_states"], "membership_queries": m["membership_queries"],
+                            "unfold_lossless": m["unfold_lossless"], "lstar_agrees": m["lstar_agrees"],
+                            "one_state_per_key": m["one_state_per_key"]}
+            print(f"{name}: {info_m[name]['states']} states (one per keystroke), L* minimal={m['lstar_states']}, checks: lossless={m['unfold_lossless']} agrees={m['lstar_agrees']} 1/key={m['one_state_per_key']} -> {a.out}/automaton_{name}.*")
         json.dump({"params": DEFAULT, "machines": info_m}, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
         return
     if a.reselect:

@@ -10,19 +10,31 @@
       "states": 16,
       "traces": 299,
       "events": 82230,
-      "lstar_agrees": true
+      "lstar_states": 16,
+      "membership_queries": 2322,
+      "unfold_lossless": true,
+      "lstar_agrees": true,
+      "one_state_per_key": true
     },
     "female": {
       "states": 5,
       "traces": 60,
       "events": 11370,
-      "lstar_agrees": true
+      "lstar_states": 4,
+      "membership_queries": 96,
+      "unfold_lossless": true,
+      "lstar_agrees": true,
+      "one_state_per_key": true
     },
     "male": {
       "states": 11,
       "traces": 299,
       "events": 70860,
-      "lstar_agrees": true
+      "lstar_states": 11,
+      "membership_queries": 981,
+      "unfold_lossless": true,
+      "lstar_agrees": true,
+      "one_state_per_key": true
     }
   }
 }

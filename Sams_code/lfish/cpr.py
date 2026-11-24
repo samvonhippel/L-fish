@@ -12,7 +12,11 @@ File layout (verified against all 877 files in the repo, see tests/test_cpr.py):
     ...
 
 Numbers may wrap across lines anywhere, so the file is read as one token stream.
-Behaviors are kept as opaque labels ("k17"); no key-to-behavior mapping is used.
+Behaviors are kept as opaque labels ("k17"); no key-to-behavior mapping is used here.
+
+Best practice followed: the parser is STRICT (it raises or records a warning on anything that
+does not fit the layout) instead of guessing, and every file is identified by a hash of its
+parsed content so exact duplicates can be removed reliably.
 """
 from __future__ import annotations
 

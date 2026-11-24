@@ -1,6 +1,23 @@
 """
 lstar.py - Angluin's L* algorithm, written from scratch.
 
+WHY L*.  We want the SMALLEST deterministic automaton that reproduces the behaviour.  L*
+(Angluin 1987) is the classic algorithm that finds the minimal DFA of a language by asking
+a teacher questions, and it is guaranteed to return exactly the minimal one (Myhill-Nerode:
+two histories are the same state iff no future can tell them apart).  Here the "language"
+is "sequences of keystrokes that can occur", and the teacher (teachers.py) answers from the
+noise-cleaned recordings.
+
+THE IDEA IN ONE PARAGRAPH.  Keep a table.  Rows are histories we have seen (S).  Columns
+are experiments (E): "append this future and ask the teacher if the result is possible".
+A row's content = its answers to every experiment.  Two histories with the same row behave
+alike so far -> same state.  If a one-step extension of a history has a row that no
+history has -> a missing state (table not CLOSED, add that history).  If two histories with
+the same row split after some symbol -> a missing experiment (table not CONSISTENT, add
+the experiment).  When both hold, read the automaton off the table and ask the teacher
+whether it is right (equivalence query).  If not, the teacher gives a counterexample and
+we learn from it.  Each loop adds at least one state, so it terminates.
+
 The learner talks to a *teacher* with two methods:
     membership(word) -> bool            is `word` in the language?
     equivalence(dfa) -> word | None     None if `dfa` is right, else a counterexample
@@ -53,6 +70,7 @@ class LStar:
 
     # ------------------------------------------------------------------ queries
     def mq(self, word: Word) -> bool:
+        """Membership query, cached: the teacher is asked about each word at most once."""
         v = self._cache.get(word)
         if v is None:
             v = bool(self.teacher.membership(word))
@@ -61,6 +79,7 @@ class LStar:
         return v
 
     def row(self, s: Word) -> Tuple[bool, ...]:
+        """The table row of history s: the teacher's answer for s+e for every experiment e."""
         return tuple(self.mq(s + e) for e in self.E)
 
     # ------------------------------------------------------------------ table edits
@@ -90,6 +109,8 @@ class LStar:
         return out
 
     def _close_and_make_consistent(self) -> None:
+        """Repair the table until it is closed AND consistent (the precondition for a hypothesis).
+        All missing rows are added in one batch per pass, which is faster than one at a time."""
         while True:
             # --- closedness: every lower row must equal some upper row ---------------
             upper = {self.row(s) for s in self.S}
@@ -126,6 +147,9 @@ class LStar:
 
     # ------------------------------------------------------------------ hypothesis
     def hypothesis(self) -> DFA:
+        """Read the automaton off a closed, consistent table.
+        state = distinct row;  transition(row(s), a) = row(s+a);  accepting iff the row's
+        epsilon column (E[0]) is true;  start = row of the empty history."""
         rep: Dict[Tuple[bool, ...], Word] = {}
         for s in self.S:
             rep.setdefault(self.row(s), s)
@@ -140,6 +164,8 @@ class LStar:
 
     # ------------------------------------------------------------------ counterexamples
     def _process_counterexample(self, hyp: DFA, ce: Word) -> None:
+        """Learn from a word on which the hypothesis and the teacher disagree.
+        Three published strategies; all force at least one new state next round."""
         if self.ce_mode == "angluin":
             for i in range(len(ce) + 1):
                 self._add_row(ce[:i])
@@ -147,6 +173,10 @@ class LStar:
             for i in range(len(ce), -1, -1):
                 self._add_col(ce[i:])
         else:  # "rs": find i with  alpha(i) != alpha(i+1)  by binary search
+            # alpha(i) = teacher's answer for  access(state reached after ce[:i]) + ce[i:].
+            # alpha(0) is the true answer and alpha(len) is the hypothesis's answer, and they
+            # differ, so somewhere alpha flips: the suffix ce[i+1:] there is the one experiment
+            # the table is missing.  Binary search finds it with O(log n) membership queries.
             def alpha(i: int) -> bool:
                 q = hyp.run(ce[:i])
                 return self.mq(self._access[q] + ce[i:])
@@ -165,6 +195,8 @@ class LStar:
 
     # ------------------------------------------------------------------ main loop
     def run(self) -> DFA:
+        """The L* loop:  repair table -> hypothesis -> equivalence query -> learn from the
+        counterexample -> repeat until the teacher accepts the hypothesis."""
         for rnd in range(1, self.max_rounds + 1):
             self._close_and_make_consistent()
             hyp = self.hypothesis()
@@ -179,6 +211,7 @@ class LStar:
             if ce is None:
                 return hyp
             ce = tuple(ce)
+            # sanity check on the teacher: a real counterexample is classified WRONG by hyp
             if hyp.accepts(ce) == self.mq(ce):
                 raise RuntimeError("teacher returned a word the hypothesis already classifies correctly")
             self._process_counterexample(hyp, ce)
