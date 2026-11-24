@@ -166,10 +166,7 @@ def to_dot(dfa: DFA, title: str = "") -> str:
     for (q, a), r in sorted(dfa.delta.items()):
         if q == 0:
             continue
-        if sym_of[q][0] != a[0]:        # the animals take turns: this arrow IS the interaction
-            L.append(f'q{q} -> q{r} [color="#222222",penwidth=1.6];')
-        else:                           # same animal acting again: pale, in that animal's colour
-            L.append(f'q{q} -> q{r} [color="{_color(a)}55"];')
+        L.append(f'q{q} -> q{r} [color="{_color(a)}88"];')
     L.append('}')
     return "\n".join(L)
 
