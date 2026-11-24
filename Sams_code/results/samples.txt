@@ -1,0 +1,14 @@
+Joint automaton: 12 states, trained on 44 traces, tested on 16 held-out
+
+Coverage by animal on held-out data: {'F': 0.994, 'M': 0.957}
+
+trial[1|2|7-2-93|116-146]:L: first 40 events, 39 explained
+  M:k32 F:k23 M:k30 M:k30 F:k21 M:k32 M:k30 M:k30 F:k21 F:k23 F:k21 F:k21 F:k23 M:k30 M:k30 M:k32 F:k21 M:k35 F:k18 F:k17 F:k17 M:k35 F:k18 F:k17 M:k35 M:k35 F:k18 M:k50 F:k17 M:k35 M:k50 M:k50 M:k50 M:k36 M:k30 M:k32 F:k18 M:k35 [M:k30] M:k32
+
+trial[2|2|6-5-93|1203-1233]:R: first 40 events, 40 explained
+  F:k21 F:k21 F:k21 M:k50 M:k50 M:k50 M:k35 M:k50 M:k50 M:k50 M:k50 F:k21 M:k35 M:k50 M:k50 F:k21 M:k50 M:k50 F:k18 F:k18 F:k21 M:k50 F:k18 F:k21 F:k23 M:k50 M:k50 M:k50 F:k21 M:k35 F:k21 M:k50 F:k18 F:k18 F:k17 F:k18 F:k18 F:k18 F:k18 F:k18
+
+trial[4|1|6-10-93|1157-1227]:R: first 40 events, 39 explained
+  M:k50 M:k50 F:k18 F:k17 F:k17 F:k18 F:k21 M:k50 F:k21 M:k50 F:k21 M:k50 M:k50 M:k50 F:k21 M:k50 M:k50 M:k50 M:k35 F:k23 F:k21 F:k21 F:k23 F:k21 F:k23 F:k23 F:k18 [F:k23] F:k23 F:k21 F:k23 F:k21 F:k21 F:k23 F:k23 F:k21 F:k23 F:k21 F:k21 F:k23
+
+[brackets] = event the automaton could not explain (skipped)
