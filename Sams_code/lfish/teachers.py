@@ -37,6 +37,18 @@ from .automata import DFA, Word
 from .traces import Trace
 
 
+def _wilson_lower(c: int, n: int, z: float = 1.96) -> float:
+    p = c / n
+    d = 1 + z * z / n
+    return (p + z * z / (2 * n) - z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5) / d
+
+
+def _binom_sf(c: int, n: int, q: float) -> float:
+    """P(X >= c) for X ~ Binomial(n, q)."""
+    from scipy.stats import binom
+    return float(binom.sf(c - 1, n, q))
+
+
 class WindowTeacher:
     """See module docstring.  Parameters:
 
@@ -50,7 +62,8 @@ class WindowTeacher:
     """
 
     def __init__(self, traces: Sequence[Trace], alphabet: Sequence[str], window: int = 3,
-                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, n_walks: int = 600,
+                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, method: str = "ratio",
+                 eps: float = 0.3, alpha: float = 0.01, n_walks: int = 600,
                  walk_len: Optional[int] = None, seed: int = 0):
         if window < 1:
             raise ValueError("window >= 1")
@@ -59,6 +72,7 @@ class WindowTeacher:
         self.k = min_support
         self.min_prob = min_prob
         self.rare_enrich = rare_enrich
+        self.method, self.eps, self.alpha = method, eps, alpha
         self.n_walks = n_walks
         self.walk_len = walk_len or 4 * window + 4
         self.seed = seed
@@ -98,7 +112,20 @@ class WindowTeacher:
                 # bar: keep the window if it follows this context rare_enrich x more often than
                 # chance (noise lands anywhere at about the base rate; real habits do not)
                 thr = min(min_prob, rare_enrich * occ[g[-1:]] / total)
-            if ctx and c / ctx >= thr:
+            if method == "wilson":
+                # lower 95% Wilson bound of the transition probability must clear min_prob:
+                # a count of 3 out of 4 is NOT as convincing as 300 out of 400
+                ok = ctx > 0 and _wilson_lower(c, ctx) >= min_prob
+            elif method == "binom":
+                # significance against a NOISE NULL: observer noise drops behaviour b after any
+                # context at about eps * base_rate(b); keep the window only if it is seen
+                # significantly more often than that (one-sided binomial test, Bonferroni).
+                q0 = min(1.0, eps * occ[g[-1:]] / total) if total else 1.0
+                n_tests = max(1, len(occ))
+                ok = ctx > 0 and _binom_sf(c, ctx, q0) < alpha / n_tests
+            else:
+                ok = bool(ctx) and c / ctx >= thr
+            if ok:
                 allowed.add(g)
         self.allowed = allowed
         # shorter strings are possible iff they can sit inside an allowed window
