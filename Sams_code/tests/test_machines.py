@@ -28,3 +28,16 @@ def test_unfold_is_lossless_and_one_state_per_key():
     m, res, teacher, learner = learn_machine(t, dict(window=2, min_support=2, min_prob=0.0, rare_enrich=0.0))
     assert equivalent(m.trimmed().minimized(), res.trimmed().minimized()) is None
     assert learner.n_membership > 0 and learner.n_equivalence >= 1      # L* really ran
+
+
+def test_key_letters_match_ibm_at_scan_code_set_1():
+    """Independent check of the number -> letter table against the standard AT scan codes
+    (letter rows: Q W E R T Y U I O P = 16..25, A S D F G H J K L = 30..38, Z X C V B N M = 44..50)."""
+    from lfish.machines import KEY_LETTERS
+    std = {}
+    for base, row in ((16, "QWERTYUIOP"), (30, "ASDFGHJKL"), (44, "ZXCVBNM")):
+        for i, ch in enumerate(row):
+            std[base + i] = ch
+    std[43] = "\\"
+    for code, letter in KEY_LETTERS.items():
+        assert std[code] == letter, (code, letter, std[code])
