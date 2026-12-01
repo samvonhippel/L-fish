@@ -41,3 +41,16 @@ def test_key_letters_match_ibm_at_scan_code_set_1():
     std[43] = "\\"
     for code, letter in KEY_LETTERS.items():
         assert std[code] == letter, (code, letter, std[code])
+
+
+def test_async_product_is_independent_interleaving():
+    from lfish.machines import async_product, learn_machine, DEFAULT
+    from lfish.automata import explained_fraction
+    p = dict(window=2, min_support=2, min_prob=0.0, rare_enrich=0.0)
+    fem = learn_machine(mk([["F:k1", "F:k2"]] * 3), p)[0]
+    mal = learn_machine(mk([["M:k3", "M:k4"]] * 3), p)[0]
+    prod = async_product(fem, mal)
+    # every interleaving of F:k1 F:k2 with M:k3 M:k4 is accepted; order inside an animal is kept
+    for w in (["F:k1", "M:k3", "F:k2", "M:k4"], ["M:k3", "M:k4", "F:k1", "F:k2"], ["F:k1", "F:k2", "M:k3", "M:k4"]):
+        assert explained_fraction(prod, w, any_start=False) == 1.0
+    assert explained_fraction(prod, ["F:k2", "F:k1"], any_start=False) < 1.0

@@ -251,3 +251,40 @@ def interaction_dot(rows: list) -> str:
                  f'label="{r["lift"]:.1f}x"];')
     L.append('}')
     return "\n".join(L)
+
+
+# ----------------------------------------------------------------------------------------------
+# COMPOSING the female and male machines (not just learning a joint one)
+# ----------------------------------------------------------------------------------------------
+# There is more than one way to compose two automata, and they differ in how much they let the
+# two components move together:
+#   synchronous product  both components must take a step on every symbol (lock-step).
+#                        Only sensible when they share the alphabet.  NOT what we want.
+#   asynchronous product (interleaving / shuffle)  each symbol moves ONLY the component that owns
+#                        it; the other stays put.  The components act independently, so the
+#                        language is every interleaving of a female word and a male word.
+#                        With disjoint alphabets (F: vs M: tags) this is still deterministic.
+#   coupled composition  asynchronous, plus constraints that tie the two together (a female step
+#                        enabled only in certain male states, or an I/O link where one animal's
+#                        output is the other's input, as on the task sheet).  The learned
+#                        `combined` machine is the data-driven version of this: its arrows may
+#                        depend on both animals' recent behaviour.
+# Comparing the independent (asynchronous) composition with the learned combined machine measures
+# the INTERACTION: whatever the combined machine explains that independence cannot.
+
+def async_product(female: DFA, male: DFA) -> DFA:
+    """Asynchronous (interleaving) product.  State (qf, qm) is encoded qf * |Q_M| + qm; every state
+    is initial in the data, and (0, 0) is the 'nothing yet' state."""
+    nf, nm = female.n_states, male.n_states
+    alphabet = tuple(female.alphabet) + tuple(male.alphabet)
+    delta = {}
+    for qf in range(nf):
+        for qm in range(nm):
+            q = qf * nm + qm
+            for (p, a), r in female.delta.items():
+                if p == qf:
+                    delta[(q, a)] = r * nm + qm          # female moves, male stays
+            for (p, a), r in male.delta.items():
+                if p == qm:
+                    delta[(q, a)] = qf * nm + r          # male moves, female stays
+    return DFA(alphabet, 0, delta, None, nf * nm)
