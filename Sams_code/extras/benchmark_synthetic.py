@@ -6,19 +6,19 @@ of roughly the size of the real corpus, corrupts them at increasing noise levels
 replicate codings disagree on 31-50% of events), and reports for each method how much real
 behavioural order its automaton captures on clean held-out data (lift) and how big it is.
 
-    python benchmark_synthetic.py            # prints a table, writes results/synthetic_benchmark.csv
+    python extras/benchmark_synthetic.py     # prints a table, writes extras/results/synthetic_benchmark.csv
 """
 import csv
 import os
 import statistics
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from lfish.alergia import Alergia
-from lfish.evaluate import score
+from extras.alergia import Alergia
+from extras.evaluate import score
 from lfish.lstar import LStar
-from lfish.synthetic import corrupt, random_behaviour_machine, sample_traces, true_dfa
+from extras.synthetic import corrupt, random_behaviour_machine, sample_traces, true_dfa
 from lfish.teachers import WindowTeacher
 
 ALPHABET = tuple(f"b{i}" for i in range(8))
@@ -52,8 +52,8 @@ def main():
                          "states": statistics.mean(r["states"] for r in res),
                          "coverage": statistics.mean(r["coverage"] for r in res),
                          "lift": statistics.mean(r["lift"] for r in res)})
-    os.makedirs("results", exist_ok=True)
-    with open("results/synthetic_benchmark.csv", "w", newline="") as f:
+    OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"); os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "synthetic_benchmark.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)

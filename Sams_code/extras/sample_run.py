@@ -3,12 +3,12 @@ sample_run.py - (1) event-by-event samples of the learned automaton explaining h
 recordings, split by animal; (2) sensitivity of the result to the preprocessing assumptions
 (bounce merge, repeat collapse, female-clock lag).
 
-    python sample_run.py --root .. --out results
+    python extras/sample_run.py
 """
 import argparse, csv, json, os, random, statistics, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lfish.cpr import load_unique_sessions
-from lfish.evaluate import score
+from extras.evaluate import score
 from lfish.lstar import LStar
 from lfish.teachers import WindowTeacher
 from lfish.traces import alphabet_of, build_traces, split_by_group
@@ -50,7 +50,7 @@ def role_cov(dfa, te):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--root", default=".."); ap.add_argument("--out", default="results")
+    ap = argparse.ArgumentParser(); ap.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")); ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
     a = ap.parse_args()
     sessions, _ = load_unique_sessions(a.root)
     traces, _ = build_traces(sessions)

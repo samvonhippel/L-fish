@@ -23,7 +23,7 @@ import math
 import sys
 from typing import Dict, Iterable, List, Optional, Sequence
 
-from .automata import DFA, Symbol
+from lfish.automata import DFA, Symbol
 
 
 class _Node:

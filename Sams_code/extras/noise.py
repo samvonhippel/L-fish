@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from typing import Dict, List, Sequence, Tuple
 
-from .cpr import Session
-from .traces import _events, BuildReport, repertoire
+from lfish.cpr import Session
+from lfish.traces import _events, BuildReport, repertoire
 
 
 def align(a: Sequence[str], b: Sequence[str]) -> Dict[str, int]:

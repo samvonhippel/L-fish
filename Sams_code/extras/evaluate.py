@@ -20,8 +20,8 @@ from __future__ import annotations
 import random
 from typing import Dict, Sequence
 
-from .automata import DFA, explained_fraction
-from .traces import Trace
+from lfish.automata import DFA, explained_fraction
+from lfish.traces import Trace
 
 
 def score(dfa: DFA, test: Sequence[Trace], seed: int = 0, n_shuffles: int = 3) -> Dict[str, float]:

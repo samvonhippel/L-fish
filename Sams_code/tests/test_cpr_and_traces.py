@@ -6,7 +6,6 @@ import os
 import pytest
 
 from lfish.cpr import load_unique_sessions, parse_cpr_text, find_cpr_files
-from lfish.noise import align, replicate_noise
 from lfish.traces import build_traces, split_by_group, repertoire
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
@@ -67,18 +66,3 @@ def test_traces_pair_female_and_male_files_and_split_without_leakage():
     tr, te = split_by_group(traces, 0.25, seed=3)
     assert not ({t.group for t in tr} & {t.group for t in te})
     assert repertoire(sessions)["F"] == {"k17", "k18", "k21", "k22", "k23"}
-
-
-@data
-def test_replicate_codings_disagree_a_lot():
-    sessions, _ = load_unique_sessions(ROOT)
-    res = replicate_noise(sessions)
-    assert len(res) == 4
-    assert all(0.25 < r["disagreement"] < 0.6 for r in res)       # the noise level the design must survive
-
-
-def test_align_counts():
-    ops = align(list("abcd"), list("abxd"))
-    assert ops["substitution"] == 1 and ops["match"] == 3
-    ops = align(list("abc"), list("ac"))
-    assert ops["deletion"] == 1

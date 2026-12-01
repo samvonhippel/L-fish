@@ -9,8 +9,8 @@ from __future__ import annotations
 import random
 from typing import Dict, List, Sequence, Tuple
 
-from .automata import DFA
-from .traces import Trace
+from lfish.automata import DFA
+from lfish.traces import Trace
 
 
 def random_behaviour_machine(n_states: int, alphabet: Sequence[str], branching: int = 2,

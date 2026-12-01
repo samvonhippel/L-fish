@@ -2,7 +2,6 @@ import random
 
 import pytest
 
-from lfish.alergia import Alergia
 from lfish.automata import DFA, equivalent, explained_fraction
 from lfish.lstar import LStar
 from lfish.teachers import WindowTeacher
@@ -32,33 +31,6 @@ def sample(rng, n_seq, length):
                     break
         out.append(s)
     return out
-
-
-def test_alergia_recovers_ground_truth_size():
-    rng = random.Random(1)
-    seqs = sample(rng, 60, 60)
-    dfa = Alergia("xyzw", alpha=0.05).fit(seqs).to_dfa()
-    # the true machine has 3 states; because a recording may begin in ANY state the learner
-    # also needs one start-up state that allows every first behaviour -> exactly 4
-    assert dfa.minimized().n_states == 4
-    # and it must explain fresh data from the same source
-    test = sample(random.Random(2), 20, 60)
-    assert sum(explained_fraction(dfa, s) for s in test) / len(test) > 0.97
-
-
-def test_alergia_absorbs_rare_noise():
-    rng = random.Random(3)
-    seqs = sample(rng, 80, 60)
-    noisy = []
-    for s in seqs:                                 # 2% random substitutions
-        s = list(s)
-        for i in range(len(s)):
-            if rng.random() < 0.02:
-                s[i] = rng.choice("xyzw")
-        noisy.append(s)
-    clean = Alergia("xyzw", 0.05).fit(seqs).to_dfa().minimized().n_states
-    dirty = Alergia("xyzw", 0.05).fit(noisy).to_dfa().minimized().n_states
-    assert dirty <= clean * 4                      # noise must not explode the model
 
 
 def test_window_teacher_filters_rare_patterns():

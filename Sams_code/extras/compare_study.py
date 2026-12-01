@@ -8,13 +8,13 @@ joint traces.  The gap in lift is behaviour that only the combined machine expla
     python compare_study.py
 """
 import os, statistics, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lfish.cpr import load_unique_sessions
-from lfish.evaluate import score
+from extras.evaluate import score
 from lfish.machines import async_product, build_three
 from lfish.traces import build_traces, split_by_group
 
-S, _ = load_unique_sessions("..")
+S, _ = load_unique_sessions(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 T, _ = build_traces(S)
 joint = [t for t in T if t.kind == "joint"]
 rows = {"combined (learned, interaction)": [], "female x male, independent (async product)": []}

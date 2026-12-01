@@ -9,11 +9,11 @@ Part 2 (real data): held-out lift and size of each rule on the real recordings.
     python noise_study.py
 """
 import csv, os, random, statistics, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lfish.synthetic import corrupt, random_behaviour_machine, sample_traces
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from extras.synthetic import corrupt, random_behaviour_machine, sample_traces
 from lfish.teachers import WindowTeacher
 from lfish.lstar import LStar
-from lfish.evaluate import score
+from extras.evaluate import score
 from lfish.cpr import load_unique_sessions
 from lfish.traces import build_traces, alphabet_of, split_by_group
 
@@ -101,17 +101,17 @@ def part2(root):
 
 
 if __name__ == "__main__":
-    os.makedirs("results", exist_ok=True)
+    OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"); os.makedirs(OUT, exist_ok=True)
     r1 = part1()
-    with open("results/noise_study_synthetic.csv", "w", newline="") as f:
+    with open(os.path.join(OUT, "noise_study_synthetic.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(r1[0])); w.writeheader(); w.writerows(r1)
     for noise in (0.0, 0.2, 0.4):
         print(f"\nnoise {noise}")
         for r in r1:
             if r["noise"] == noise:
                 print(f"  {r['rule']:<30} P={r['precision']:.2f} R={r['recall']:.2f} F1={r['f1']:.2f} rare_recall={r['rare_recall']:.2f}")
-    r2 = part2("..")
-    with open("results/noise_study_real.csv", "w", newline="") as f:
+    r2 = part2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    with open(os.path.join(OUT, "noise_study_real.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(r2[0])); w.writeheader(); w.writerows(r2)
     print("\nreal data (held-out):")
     for r in r2:
