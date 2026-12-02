@@ -6,7 +6,7 @@ teacher. One state per keystroke (labelled with the keyboard letter, blue = fema
 - `automaton_female`, `automaton_male`: each animal's own ordering of behaviours.
 - `automaton_female_reactive`, `automaton_male_reactive` + `composition.txt`: **the model of record.** Each animal's
   machine reads the partner's latest behaviour as input (task sheet: P = (I, O, S, T), I = other animal, O = own);
-  the two are composed asynchronously (see `lfish/coupled.py`). Arrow labels = partner behaviours that enable it, `*` = any.
+  the two are composed asynchronously (see `lfish/coupled.py`). The female reads the male's latest-started behaviour, the male reads the female's behaviour still in progress (or `idle`). Arrow labels = partner behaviours that enable it, `*` = any.
 - `automaton_combined`: baseline, one machine over the time-merged word (kept for comparison; weaker, see extras).
 - `--accept W,E` draws the given key letters as accepting states (double circle), for "accepting = mating" once known.
 
@@ -29,7 +29,7 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `machines.py` | the own-order machines, one-state-per-keystroke unfolding, key letters, drawing |
 | `run.py` | command line |
 
-Noise rule (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 8% of
+Noise rule (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 5% of
 all traffic arriving at b. Tests: `python -m pytest tests`.
 
 ## Everything else (`extras/`)

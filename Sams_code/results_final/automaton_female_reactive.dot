@@ -1,6 +1,6 @@
 digraph G {
 rankdir=LR; labelloc=t; fontname=Helvetica;
-label="female reacting: arrow label = partner's latest behaviour that enables it";
+label="female reacting: arrow label = partner's latest behaviour that enables the arrow";
 node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=true];
 edge [fontname=Helvetica,fontsize=9];
 "F:k17" [label="W", fillcolor="#1f6fb2", shape=circle];
@@ -10,16 +10,16 @@ edge [fontname=Helvetica,fontsize=9];
 "F:k23" [label="I", fillcolor="#1f6fb2", shape=circle];
 "F:k17" -> "F:k17" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
 "F:k17" -> "F:k18" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
-"F:k17" -> "F:k21" [color="#1f6fb288", fontcolor="#d1603d", label="D,M,S"];
+"F:k17" -> "F:k21" [color="#1f6fb288", fontcolor="#d1603d", label="A,D,H,J,M,S,X"];
 "F:k18" -> "F:k17" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
 "F:k18" -> "F:k18" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
 "F:k18" -> "F:k21" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
-"F:k21" -> "F:k17" [color="#1f6fb288", fontcolor="#d1603d", label="X"];
+"F:k21" -> "F:k17" [color="#1f6fb288", fontcolor="#d1603d", label="A,M,X"];
 "F:k21" -> "F:k18" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
 "F:k21" -> "F:k21" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
 "F:k21" -> "F:k22" [color="#1f6fb288", fontcolor="#d1603d", label="H,M"];
 "F:k21" -> "F:k23" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
-"F:k23" -> "F:k18" [color="#1f6fb288", fontcolor="#d1603d", label="C,H"];
+"F:k23" -> "F:k18" [color="#1f6fb288", fontcolor="#d1603d", label="A,C,D,H,J,M,\\"];
 "F:k23" -> "F:k21" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
 "F:k23" -> "F:k23" [color="#1f6fb288", fontcolor="#d1603d", label="*"];
 }

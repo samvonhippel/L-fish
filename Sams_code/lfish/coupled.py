@@ -37,32 +37,46 @@ from .machines import unfold
 from .traces import Trace
 
 NONE = None          # "nothing yet"
-DEFAULT_IO = dict(min_support=2, min_prob=0.10)
+IDLE = "~"           # partner is doing nothing right now (mode "ongoing")
+DEFAULT_IO = dict(min_support=2, min_prob=0.05)
+# Which partner signal each animal reads (extras/ongoing_study.py): the female reacts to the male's latest
+# behaviour, the male to the female's behaviour still IN PROGRESS (or "idle").
+DEFAULT_MODES = {"F": "latest", "M": "ongoing"}
 
 
 def role_of(sym: str) -> str:
     return sym[0]
 
 
-def io_events(trace: Trace, role: str):
-    """For every event of `role`: (own_last, partner_last, symbol), where the partner's latest
-    behaviour is whatever the other animal started most recently before this event
-    (merged-word order, i.e. by onset time).  Latching, not pairing: a behaviour that has
-    started 'stays' the partner's current behaviour until the partner starts another."""
+def io_events(trace: Trace, role: str, mode: str = "latest"):
+    """For every event of `role`: (own_last, partner_input, symbol).
+
+    mode "latest":  partner_input = the partner's most recently STARTED behaviour (a latch: it
+                    stays the input until the partner starts another).
+    mode "ongoing": partner_input = the partner's behaviour that is still IN PROGRESS at this
+                    event's onset, or IDLE if the partner has stopped (uses the key release times
+                    that "latest" ignores)."""
     own = partner = NONE
-    for s in trace.symbols:
+    p_end = -1.0
+    for n, s in enumerate(trace.symbols):
         if role_of(s) == role:
-            yield own, partner, s
+            if mode == "ongoing":
+                inp = partner if (partner is not NONE and p_end > trace.times[n]) else (IDLE if partner is not NONE else NONE)
+            else:
+                inp = partner
+            yield own, inp, s
             own = s
         else:
             partner = s
+            if mode == "ongoing":
+                p_end = trace.ends[n]
 
 
-def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob: float) -> Set[tuple]:
+def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob: float, mode: str = "latest") -> Set[tuple]:
     """The noise rule on (own_last a, partner_last i, next b) triples."""
     c, sup, arr = Counter(), defaultdict(set), Counter()
     for k, t in enumerate(traces):
-        for a, i, b in io_events(t, role):
+        for a, i, b in io_events(t, role, mode):
             c[(a, i, b)] += 1
             sup[(a, i, b)].add(k)
             arr[(i, b)] += 1
@@ -154,8 +168,8 @@ def reference_dfa(teacher: IOTeacher) -> DFA:
 class IOMachine:
     """One animal's learned reactive machine."""
 
-    def __init__(self, role: str, triples: Set[tuple], dfa: DFA, checks: dict):
-        self.role, self.triples, self.dfa, self.checks = role, triples, dfa, checks
+    def __init__(self, role: str, triples: Set[tuple], dfa: DFA, checks: dict, mode: str = "latest"):
+        self.role, self.triples, self.dfa, self.checks, self.mode = role, triples, dfa, checks, mode
 
     def licensed(self, own, partner, sym) -> bool:
         if (own, partner, sym) in self.triples:
@@ -172,8 +186,8 @@ class IOMachine:
         return e
 
 
-def learn_io_machine(traces: Sequence[Trace], role: str, params: dict = DEFAULT_IO, seed: int = 0) -> IOMachine:
-    triples = learn_triples(traces, role, params["min_support"], params["min_prob"])
+def learn_io_machine(traces: Sequence[Trace], role: str, params: dict = DEFAULT_IO, seed: int = 0, mode: str = "latest") -> IOMachine:
+    triples = learn_triples(traces, role, params["min_support"], params["min_prob"], mode)
     teacher = IOTeacher(triples, seed=seed)
     learner = LStar(teacher.alphabet, teacher, ce_mode="rs")
     res = learner.run()
@@ -183,7 +197,7 @@ def learn_io_machine(traces: Sequence[Trace], role: str, params: dict = DEFAULT_
               "lstar_agrees": equivalent(ref.trimmed().minimized(), res.trimmed().minimized()) is None,
               "unfold_lossless": equivalent(machine.trimmed().minimized(), res.trimmed().minimized()) is None,
               "states": machine.n_states - 1}
-    return IOMachine(role, triples, machine, checks)
+    return IOMachine(role, triples, machine, checks, mode)
 
 
 class Composition:
@@ -204,6 +218,16 @@ class Composition:
             last[r] = s
         return out
 
+    def licensed_trace(self, trace: Trace) -> List[bool]:
+        """Same as `licensed` but for a Trace, so each machine can read the partner the way it was
+        learned (latest-started or in-progress, which needs the end times)."""
+        evs = {r: iter(io_events(trace, r, self.m[r].mode)) for r in "FM"}
+        out = []
+        for s in trace.symbols:
+            a, i, b = next(evs[role_of(s)])
+            out.append(self.m[role_of(s)].licensed(a, i, b))
+        return out
+
     def explained_fraction(self, word: Sequence[str]) -> float:
         l = self.licensed(word)
         return sum(l) / len(l) if l else 1.0
@@ -214,7 +238,7 @@ class Composition:
 # ----------------------------------------------------------------------------------------------
 def _letter(sym: str) -> str:
     from .machines import key_letter
-    return key_letter(sym)
+    return "idle" if sym == IDLE else key_letter(sym)
 
 
 def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence[str] = ()) -> str:
@@ -229,7 +253,7 @@ def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence
     nodes = sorted({a for a, _ in edges} | {b for _, b in edges})
     esc = lambda l: l.replace("\\", "\\\\")
     L = ["digraph G {", "rankdir=LR; labelloc=t; fontname=Helvetica;",
-         f'label="{name} reacting: arrow label = partner\'s latest behaviour that enables it";',
+         f'label="{name} reacting: arrow label = partner\'s {"behaviour in progress (idle = none)" if machine.mode == "ongoing" else "latest behaviour"} that enables the arrow";',
          'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=true];',
          'edge [fontname=Helvetica,fontsize=9];']
     for n in nodes:
@@ -244,18 +268,18 @@ def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence
     return "\n".join(L)
 
 
-def build_coupled(traces: Sequence[Trace], params: dict = DEFAULT_IO):
+def build_coupled(traces: Sequence[Trace], params: dict = DEFAULT_IO, modes: dict = DEFAULT_MODES):
     """Learn both reactive machines (from courtship trials where BOTH animals are recorded) and compose them."""
     joint = [t for t in traces if t.kind == "joint"]
-    f, m = learn_io_machine(joint, "F", params), learn_io_machine(joint, "M", params)
+    f, m = learn_io_machine(joint, "F", params, mode=modes["F"]), learn_io_machine(joint, "M", params, mode=modes["M"])
     return f, m, Composition(f, m)
 
 
-def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] = (), params: dict = DEFAULT_IO) -> dict:
+def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] = (), params: dict = DEFAULT_IO, modes: dict = DEFAULT_MODES) -> dict:
     import json, os, shutil, subprocess
     from .traces import alphabet_of
     joint = [t for t in traces if t.kind == "joint"]
-    f, m, comp = build_coupled(traces, params)
+    f, m, comp = build_coupled(traces, params, modes)
     alph = {"F": sorted({s for t in joint for s in t.symbols if s[0] == "F"}),
             "M": sorted({s for t in joint for s in t.symbols if s[0] == "M"})}
     info = {}
@@ -266,7 +290,7 @@ def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] =
         open(base + ".dot", "w").write(io_dot(mach, partner, accept))
         rows = [[a if a is not NONE else None, i if i is not NONE else None, b] for a, i, b in sorted(mach.triples, key=str)]
         json.dump({"role": mach.role, "triples [own_last, partner_latest, next]": rows}, open(base + ".json", "w"), indent=1)
-        txt = [f"{name} reacting: {len(mach.edges())} own-behaviour arrows, {len(mach.triples)} (own, partner, next) triples"]
+        txt = [f"{name} reacting ({mach.mode} partner input): {len(mach.edges())} own-behaviour arrows, {len(mach.triples)} (own, partner, next) triples"]
         for (a, b), ins in sorted(mach.edges().items()):
             txt.append(f"  {_letter(a)} -> {_letter(b)}  when partner's latest is: " + ",".join(sorted(_letter(i) for i in ins if i is not NONE)))
         open(base + ".txt", "w").write("\n".join(txt))

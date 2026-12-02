@@ -50,3 +50,10 @@ def test_input_blind_composition_could_not_tell_the_difference():
     from lfish.teachers import WindowTeacher
     allowed = WindowTeacher(male_only, ("M:k3", "M:k4"), window=2, min_support=2, min_prob=0.08, share="to").allowed
     assert ("M:k3", "M:k3") in allowed and ("M:k4", "M:k3") in allowed   # any order of k3/k4 looks fine
+
+
+def test_ongoing_mode_uses_end_times_and_idle():
+    # male acts at t=5; the female's F:k1 (0-2) is over by then, F:k2 (4-9) is still in progress
+    t = Trace("t", "g", "joint", ("F:k1", "F:k2", "M:k3", "M:k3"), (0, 4, 5, 12), (), (2, 9, 6, 13))
+    assert [i for _, i, _ in io_events(t, "M", "ongoing")] == ["F:k2", "~"]
+    assert [i for _, i, _ in io_events(t, "M", "latest")] == ["F:k2", "F:k2"]

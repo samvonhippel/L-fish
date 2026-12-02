@@ -44,6 +44,7 @@ class Trace:
     symbols: Tuple[str, ...]
     times: Tuple[float, ...]        # onset time in seconds, aligned with symbols
     source_files: Tuple[str, ...] = ()
+    ends: Tuple[float, ...] = ()    # offset time in seconds (joint traces only; () = unknown)
 
     def __len__(self):
         return len(self.symbols)
@@ -82,7 +83,7 @@ def repertoire(sessions: Sequence[Session], min_file_share: float = 0.02) -> Dic
     return {r: {k for k, c in seen[r].items() if c / files[r] >= min_file_share} for r in files}
 
 
-def _events(s: Session, role: str, rep: set, merge_gap_s: float, report: BuildReport):
+def _events(s: Session, role: str, rep: set, merge_gap_s: float, report: BuildReport, with_ends: bool = False):
     """Onsets (time_s, 'R:key') for one file, after repertoire filtering and bounce merging."""
     ivs = sorted(s.intervals, key=lambda i: (i.start, i.end))
     kept = []
@@ -98,8 +99,11 @@ def _events(s: Session, role: str, rep: set, merge_gap_s: float, report: BuildRe
                 and (iv.start - prev.end) / s.ticks_per_second <= merge_gap_s):
             report.merged_repeats += 1          # same key pressed again almost at once:
             prev = iv                            # treat as one bout (extend, no new onset)
+            if with_ends:
+                out[-1] = (out[-1][0], out[-1][1], iv.end / s.ticks_per_second)
             continue
-        out.append((iv.start / s.ticks_per_second, f"{role}:{iv.key}"))
+        out.append((iv.start / s.ticks_per_second, f"{role}:{iv.key}", iv.end / s.ticks_per_second) if with_ends
+                   else (iv.start / s.ticks_per_second, f"{role}:{iv.key}"))
         prev = iv
     return out
 
@@ -155,15 +159,17 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
                         traces.append(Trace(f"{tid}:{side}:alone", tid, "solo", sy, tm, (m.name,)))
                     continue
                 f = females[0]
-                ev = [(t + lag_s, a) for t, a in _events(f, "F", rep["F"], merge_gap_s, report)]
-                ev += _events(m, "M", rep["M"], merge_gap_s, report)
+                ev = [(t + lag_s, a, e + lag_s) for t, a, e in _events(f, "F", rep["F"], merge_gap_s, report, True)]
+                ev += _events(m, "M", rep["M"], merge_gap_s, report, True)
                 ev.sort(key=lambda x: (x[0], x[1]))            # tie: deterministic by label
-                syms = tuple(a for _, a in ev)
-                times = tuple(t for t, _ in ev)
+                syms = tuple(a for _, a, _ in ev)
+                times = tuple(t for t, _, _ in ev)
+                ends = tuple(e for _, _, e in ev)
                 if collapse_repeats:
                     syms, times = collapse_runs(syms, times)
+                    ends = ()                                   # run-collapsing loses per-event ends
                 if len(syms) >= min_len:
-                    traces.append(Trace(f"{tid}:{side}", tid, "joint", syms, times, (f.name, m.name)))
+                    traces.append(Trace(f"{tid}:{side}", tid, "joint", syms, times, (f.name, m.name), ends))
 
     for s in sessions:
         if s.phase == "COURT":

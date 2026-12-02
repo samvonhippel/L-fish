@@ -1,6 +1,6 @@
 model     coverage shuffled order lift  retimed interaction  arrows
-merged       0.670    0.496      0.174    0.648       0.022      49
-async        0.924    0.732      0.191    0.924       0.000      40
-coupled      0.913    0.711      0.202    0.911       0.002     218
+merged       0.926    0.779      0.147    0.918       0.008      88
+async        0.958    0.803      0.155    0.958       0.000      47
+coupled      0.952    0.802      0.150    0.953      -0.001     255
 
 Information gain from the partner's latest behaviour (bits per event, held-out):
