@@ -1,0 +1,281 @@
+"""
+coupled.py - the female and male models as REACTIVE machines, composed asynchronously.
+
+The task sheet says each animal follows an automaton P = (I, O, S, T) whose input I is the OTHER
+animal's behaviour and whose output O is its OWN.  This module implements exactly that.
+
+  animal X's machine   state  = X's own last behaviour                    (S)
+                       input  = the partner's most recent behaviour       (I)
+                       output = X's next behaviour                        (O)
+                       arrow  a --[i]--> b   "after doing a, while the partner's latest behaviour is i,
+                                              the animal may do b"        (T)
+
+  composition (female ||| male)   an ASYNCHRONOUS product: global state (qF, qM) = (female's last,
+        male's last).  Each step is ONE animal acting, and it is licensed by that animal's machine
+        reading the other's CURRENT state as its input.  So:
+          * not lock-step: only the animal that acts moves (interleaving, a nondeterministic
+            choice of who acts next);
+          * not independent: a move can be enabled or blocked by what the partner is doing
+            (guarded / I-O coupling);
+          * it contains the independent (shuffle) product as the special case in which the input
+            is ignored.
+
+Both machines are learned with L* (Angluin) from a teacher built on the noise-cleaned recordings,
+exactly like the other machines (see teachers.py for the noise rule; the same rule is used here:
+an arrow is real iff it occurs in >= k recordings and carries >= p of the traffic ARRIVING at its
+target, where the target is "behaviour b performed while the partner's latest behaviour is i").
+"""
+from __future__ import annotations
+
+import random
+from collections import Counter, defaultdict
+from typing import Dict, List, Optional, Sequence, Set, Tuple
+
+from .automata import DFA, equivalent
+from .lstar import LStar
+from .machines import unfold
+from .traces import Trace
+
+NONE = None          # "nothing yet"
+DEFAULT_IO = dict(min_support=2, min_prob=0.08)
+
+
+def role_of(sym: str) -> str:
+    return sym[0]
+
+
+def io_events(trace: Trace, role: str):
+    """For every event of `role`: (own_last, partner_last, symbol), where the partner's latest
+    behaviour is whatever the other animal started most recently before this event
+    (merged-word order, i.e. by onset time).  Latching, not pairing: a behaviour that has
+    started 'stays' the partner's current behaviour until the partner starts another."""
+    own = partner = NONE
+    for s in trace.symbols:
+        if role_of(s) == role:
+            yield own, partner, s
+            own = s
+        else:
+            partner = s
+
+
+def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob: float) -> Set[tuple]:
+    """The noise rule on (own_last a, partner_last i, next b) triples."""
+    c, sup, arr = Counter(), defaultdict(set), Counter()
+    for k, t in enumerate(traces):
+        for a, i, b in io_events(t, role):
+            c[(a, i, b)] += 1
+            sup[(a, i, b)].add(k)
+            arr[(i, b)] += 1
+    allowed = set()
+    for (a, i, b), n in c.items():
+        if len(sup[(a, i, b)]) < min_support:
+            continue
+        if a is NONE or n / arr[(i, b)] >= min_prob:    # a is NONE: first event, any state may start
+            allowed.add((a, i, b))
+    return allowed
+
+
+def _pair(i, b) -> str:
+    return f"{'-' if i is NONE else i}>{b}"
+
+
+class IOTeacher:
+    """Teacher for L*: words over 'input>output' symbols; a word is possible iff each step is an
+    allowed triple given the previous step's OUTPUT (the state is the animal's own last behaviour)."""
+
+    def __init__(self, triples: Set[tuple], seed: int = 0, n_walks: int = 600, walk_len: int = 14):
+        self.triples = triples
+        self.A = {(a, _pair(i, b)) for a, i, b in triples if a is not NONE}     # (own_last, step)
+        self.first = {_pair(i, b) for a, i, b in triples}                         # any step may start
+        self.alphabet = tuple(sorted(self.first))
+        self.n_membership = self.n_equivalence = 0
+        self.seed, self.n_walks, self.walk_len = seed, n_walks, walk_len
+        self.supported = sorted({(p1, p2) for (a, p2) in self.A for p1 in self.alphabet
+                                 if p1.split(">", 1)[1] == a})
+
+    def possible(self, w) -> bool:
+        if not w:
+            return True
+        if w[0] not in self.first:
+            return False
+        return all((w[k].split(">", 1)[1], w[k + 1]) in self.A for k in range(len(w) - 1))
+
+    def membership(self, w) -> bool:
+        self.n_membership += 1
+        return self.possible(w)
+
+    def _first_disagreement(self, hyp: DFA, w):
+        q = hyp.start
+        if (q in hyp.accepting) != self.possible(()):
+            return ()
+        for n, a in enumerate(w):
+            q = hyp.delta.get((q, a))
+            p = w[:n + 1]
+            if (q is not None and q in hyp.accepting) != self.possible(p):
+                return p
+            if q is None and not self.possible(p):
+                return None
+        return None
+
+    def equivalence(self, hyp: DFA):
+        self.n_equivalence += 1
+        for g in self.supported:
+            ce = self._first_disagreement(hyp, g)
+            if ce is not None:
+                return ce
+        rng = random.Random(self.seed * 1_000_003 + self.n_equivalence)
+        for _ in range(self.n_walks):
+            w = ()
+            for _ in range(self.walk_len):
+                ok = [a for a in self.alphabet if self.possible(w + (a,))]
+                a = rng.choice(self.alphabet) if (not ok or rng.random() < 0.15) else rng.choice(ok)
+                w = w + (a,)
+                ce = self._first_disagreement(hyp, w)
+                if ce is not None:
+                    return ce
+                if not self.possible(w):
+                    break
+        return None
+
+
+def reference_dfa(teacher: IOTeacher) -> DFA:
+    """Direct (L*-free) construction of the same language, used only as a check."""
+    ids = {None: 0}
+    for s in teacher.alphabet:
+        ids[s.split(">", 1)[1]] = ids.get(s.split(">", 1)[1], len(ids))
+    delta = {}
+    for s in teacher.first:
+        delta[(0, s)] = ids[s.split(">", 1)[1]]
+    for a, s in teacher.A:
+        delta[(ids[a], s)] = ids[s.split(">", 1)[1]]
+    return DFA(teacher.alphabet, 0, delta, None, len(ids))
+
+
+class IOMachine:
+    """One animal's learned reactive machine."""
+
+    def __init__(self, role: str, triples: Set[tuple], dfa: DFA, checks: dict):
+        self.role, self.triples, self.dfa, self.checks = role, triples, dfa, checks
+
+    def licensed(self, own, partner, sym) -> bool:
+        if (own, partner, sym) in self.triples:
+            return True
+        # unknown start: the very first event may begin in any state
+        return own is NONE and any(i == partner and b == sym for (_, i, b) in self.triples)
+
+    def edges(self) -> Dict[Tuple[str, str], Set[str]]:
+        """(a, b) -> set of partner behaviours that enable the arrow a -> b."""
+        e = defaultdict(set)
+        for a, i, b in self.triples:
+            if a is not NONE:
+                e[(a, b)].add(i)
+        return e
+
+
+def learn_io_machine(traces: Sequence[Trace], role: str, params: dict = DEFAULT_IO, seed: int = 0) -> IOMachine:
+    triples = learn_triples(traces, role, params["min_support"], params["min_prob"])
+    teacher = IOTeacher(triples, seed=seed)
+    learner = LStar(teacher.alphabet, teacher, ce_mode="rs")
+    res = learner.run()
+    machine = unfold(res, key=lambda s: s.split(">", 1)[1])
+    ref = reference_dfa(teacher)
+    checks = {"lstar_states": res.trimmed().minimized().n_states, "membership_queries": learner.n_membership,
+              "lstar_agrees": equivalent(ref.trimmed().minimized(), res.trimmed().minimized()) is None,
+              "unfold_lossless": equivalent(machine.trimmed().minimized(), res.trimmed().minimized()) is None,
+              "states": machine.n_states - 1}
+    return IOMachine(role, triples, machine, checks)
+
+
+class Composition:
+    """Asynchronous, input-coupled composition of the female and male reactive machines."""
+
+    def __init__(self, female: IOMachine, male: IOMachine):
+        self.m = {"F": female, "M": male}
+
+    def licensed(self, word: Sequence[str]) -> List[bool]:
+        """Teacher-forced: the global state is read off the observed word (last F, last M), and
+        each event must be licensed by its owner's machine given the partner's current state."""
+        last = {"F": NONE, "M": NONE}
+        out = []
+        for s in word:
+            r = role_of(s)
+            other = "M" if r == "F" else "F"
+            out.append(self.m[r].licensed(last[r], last[other], s))
+            last[r] = s
+        return out
+
+    def explained_fraction(self, word: Sequence[str]) -> float:
+        l = self.licensed(word)
+        return sum(l) / len(l) if l else 1.0
+
+
+# ----------------------------------------------------------------------------------------------
+# drawing and output
+# ----------------------------------------------------------------------------------------------
+def _letter(sym: str) -> str:
+    from .machines import key_letter
+    return key_letter(sym)
+
+
+def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence[str] = ()) -> str:
+    """One node per own keystroke (colour = animal); an arrow a -> b is labelled with the partner
+    letters that ENABLE it ('*' if nearly any partner behaviour does).  `accept` = key letters
+    drawn as accepting (double circle), e.g. the mating behaviour once it is known."""
+    from .machines import FEMALE_COLOR, MALE_COLOR
+    col = FEMALE_COLOR if machine.role == "F" else MALE_COLOR
+    pc = MALE_COLOR if machine.role == "F" else FEMALE_COLOR
+    name = "female" if machine.role == "F" else "male"
+    edges = machine.edges()
+    nodes = sorted({a for a, _ in edges} | {b for _, b in edges})
+    esc = lambda l: l.replace("\\", "\\\\")
+    L = ["digraph G {", "rankdir=LR; labelloc=t; fontname=Helvetica;",
+         f'label="{name} reacting: arrow label = partner\'s latest behaviour that enables it";',
+         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=true];',
+         'edge [fontname=Helvetica,fontsize=9];']
+    for n in nodes:
+        shape = "doublecircle" if _letter(n) in accept else "circle"
+        L.append(f'"{n}" [label="{esc(_letter(n))}", fillcolor="{col}", shape={shape}];')
+    big = max(1, int(0.8 * len(partner_alphabet)))
+    for (a, b), ins in sorted(edges.items()):
+        ins = {i for i in ins if i is not NONE}
+        lab = "*" if len(ins) >= big else ",".join(sorted(esc(_letter(i)) for i in ins))
+        L.append(f'"{a}" -> "{b}" [color="{col}88", fontcolor="{pc}", label="{lab}"];')
+    L.append("}")
+    return "\n".join(L)
+
+
+def build_coupled(traces: Sequence[Trace], params: dict = DEFAULT_IO):
+    """Learn both reactive machines (from courtship trials where BOTH animals are recorded) and compose them."""
+    joint = [t for t in traces if t.kind == "joint"]
+    f, m = learn_io_machine(joint, "F", params), learn_io_machine(joint, "M", params)
+    return f, m, Composition(f, m)
+
+
+def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] = (), params: dict = DEFAULT_IO) -> dict:
+    import json, os, shutil, subprocess
+    from .traces import alphabet_of
+    joint = [t for t in traces if t.kind == "joint"]
+    f, m, comp = build_coupled(traces, params)
+    alph = {"F": sorted({s for t in joint for s in t.symbols if s[0] == "F"}),
+            "M": sorted({s for t in joint for s in t.symbols if s[0] == "M"})}
+    info = {}
+    for mach in (f, m):
+        name = "female" if mach.role == "F" else "male"
+        base = os.path.join(out_dir, f"automaton_{name}_reactive")
+        partner = alph["M" if mach.role == "F" else "F"]
+        open(base + ".dot", "w").write(io_dot(mach, partner, accept))
+        rows = [[a if a is not NONE else None, i if i is not NONE else None, b] for a, i, b in sorted(mach.triples, key=str)]
+        json.dump({"role": mach.role, "triples [own_last, partner_latest, next]": rows}, open(base + ".json", "w"), indent=1)
+        txt = [f"{name} reacting: {len(mach.edges())} own-behaviour arrows, {len(mach.triples)} (own, partner, next) triples"]
+        for (a, b), ins in sorted(mach.edges().items()):
+            txt.append(f"  {_letter(a)} -> {_letter(b)}  when partner's latest is: " + ",".join(sorted(_letter(i) for i in ins if i is not NONE)))
+        open(base + ".txt", "w").write("\n".join(txt))
+        if shutil.which("dot"):
+            subprocess.run(["dot", "-Tpng", "-Gdpi=110", base + ".dot", "-o", base + ".png"], check=False)
+        info[name] = {**mach.checks, "triples": len(mach.triples), "arrows": len(mach.edges())}
+    open(os.path.join(out_dir, "composition.txt"), "w").write(
+        "Asynchronous input-coupled composition of automaton_female_reactive and automaton_male_reactive.\n"
+        "Global state = (female's last behaviour, male's last behaviour). One animal acts per step; its step is\n"
+        "licensed iff its own machine has the arrow (own last --[partner's last]--> next).\n"
+        "Training trials with both animals recorded: %d; events: %d.\n" % (len(joint), sum(len(t) for t in joint)))
+    return info

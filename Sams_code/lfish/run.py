@@ -19,6 +19,7 @@ import json
 import os
 
 from .cpr import load_unique_sessions
+from .coupled import write_coupled
 from .machines import DEFAULT, build_three, write_machine
 from .traces import alphabet_of, build_traces
 
@@ -28,6 +29,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=os.path.join(here, "..", ".."), help="folder searched recursively for .CPR files")
     ap.add_argument("--out", default=os.path.join(here, "..", "results_final"))
+    ap.add_argument("--accept", default="", help="comma-separated key LETTERS to draw as accepting (e.g. the mating behaviour once known)")
     ap.add_argument("--merge-gap", type=float, default=0.0, help="merge same-key re-presses closer than this many seconds")
     ap.add_argument("--collapse-repeats", action="store_true", help="collapse runs of the same behaviour")
     a = ap.parse_args(argv)
@@ -47,7 +49,10 @@ def main(argv=None):
                       "one_state_per_key": m["one_state_per_key"], "dropped_keys": m["dropped_keys"]}
         print(f"{name}: {info[name]['states']} states, checks ok={m['unfold_lossless'] and m['lstar_agrees']} "
               f"-> {a.out}/automaton_{name}.*")
-    json.dump({"params": DEFAULT, "machines": info}, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
+    coupled = write_coupled(traces, a.out, accept=[x.strip().upper() for x in a.accept.split(",") if x.strip()])
+    for k, v in coupled.items():
+        print(f"{k} (reactive): {v['states']} states, {v['arrows']} arrows, checks ok={v['lstar_agrees'] and v['unfold_lossless']} -> {a.out}/automaton_{k}_reactive.*")
+    json.dump({"params": DEFAULT, "machines": info, "reactive": coupled}, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
 
 
 if __name__ == "__main__":

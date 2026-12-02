@@ -1,8 +1,14 @@
 # L-fish: learn stickleback courtship automata with L*
 
-Learns three deterministic state machines from the BEAST `.CPR` recordings: **combined** (female+male
-interleaved), **female** and **male**. One state per keystroke (labelled with the keyboard letter, blue =
-female, orange = male), every state initial, learned with Angluin's L* against a noise-cleaned teacher.
+Learns deterministic state machines from the BEAST `.CPR` recordings with Angluin's L* against a noise-cleaned
+teacher. One state per keystroke (labelled with the keyboard letter, blue = female, orange = male), every state initial.
+
+- `automaton_female`, `automaton_male`: each animal's own ordering of behaviours.
+- `automaton_female_reactive`, `automaton_male_reactive` + `composition.txt`: **the model of record.** Each animal's
+  machine reads the partner's latest behaviour as input (task sheet: P = (I, O, S, T), I = other animal, O = own);
+  the two are composed asynchronously (see `lfish/coupled.py`). Arrow labels = partner behaviours that enable it, `*` = any.
+- `automaton_combined`: baseline, one machine over the time-merged word (kept for comparison; weaker, see extras).
+- `--accept W,E` draws the given key letters as accepting states (double circle), for "accepting = mating" once known.
 
 ## Use it
     ./run.sh                  # reads every .CPR under the repo, writes results_final/
@@ -19,7 +25,8 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `teachers.py` | the noise rule: which (last, next) pairs count as real behaviour |
 | `lstar.py` | Angluin's L* (observation table, Rivest-Schapire counterexamples) |
 | `automata.py` | DFA, minimisation, equivalence, scoring helpers |
-| `machines.py` | the three machines, one-state-per-keystroke unfolding, key letters, drawing |
+| `coupled.py` | reactive (input/output) machines and their asynchronous composition |
+| `machines.py` | the own-order machines, one-state-per-keystroke unfolding, key letters, drawing |
 | `run.py` | command line |
 
 Noise rule (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 8% of

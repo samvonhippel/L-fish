@@ -1,0 +1,4 @@
+Asynchronous input-coupled composition of automaton_female_reactive and automaton_male_reactive.
+Global state = (female's last behaviour, male's last behaviour). One animal acts per step; its step is
+licensed iff its own machine has the arrow (own last --[partner's last]--> next).
+Training trials with both animals recorded: 60; events: 29493.

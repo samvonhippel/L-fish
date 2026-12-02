@@ -41,5 +41,25 @@
       "one_state_per_key": true,
       "dropped_keys": []
     }
+  },
+  "reactive": {
+    "female": {
+      "lstar_states": 6,
+      "membership_queries": 1449,
+      "lstar_agrees": true,
+      "unfold_lossless": true,
+      "states": 5,
+      "triples": 117,
+      "arrows": 14
+    },
+    "male": {
+      "lstar_states": 9,
+      "membership_queries": 2598,
+      "lstar_agrees": true,
+      "unfold_lossless": true,
+      "states": 10,
+      "triples": 126,
+      "arrows": 33
+    }
   }
 }

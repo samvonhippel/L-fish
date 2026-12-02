@@ -56,7 +56,7 @@ def project(traces: Sequence[Trace], role: str) -> List[Trace]:
     return out
 
 
-def unfold(dfa: DFA) -> DFA:
+def unfold(dfa: DFA, key=lambda a: a) -> DFA:
     """Give every keystroke its own state, starting from an L* result.
 
     L* returns a MINIMAL automaton: states with identical futures are merged (e.g. two keys
@@ -79,7 +79,7 @@ def unfold(dfa: DFA) -> DFA:
             r = t.delta.get((q, a))
             if r is None:
                 continue                          # arrow absent from L*'s answer: keep it absent
-            tgt = (r, a)
+            tgt = (r, key(a))            # key(a): what identifies a state for the reader (default: the symbol)
             if tgt not in ids:
                 ids[tgt] = len(ids)
                 todo.append(tgt)
