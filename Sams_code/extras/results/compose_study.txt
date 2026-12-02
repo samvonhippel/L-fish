@@ -1,8 +1,6 @@
 model     coverage shuffled order lift  retimed interaction  arrows
-merged       0.820    0.652      0.168    0.802       0.017      65
-async        0.936    0.758      0.179    0.936       0.000      42
+merged       0.670    0.496      0.174    0.648       0.022      49
+async        0.924    0.732      0.191    0.924       0.000      40
 coupled      0.913    0.711      0.202    0.911       0.002     218
 
 Information gain from the partner's latest behaviour (bits per event, held-out):
-  female reacting: real +0.0108   partner retimed (control) +0.0025   splits with real > control: 5/6
-  male   reacting: real +0.0011   partner retimed (control) -0.0172   splits with real > control: 6/6
