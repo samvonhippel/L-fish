@@ -1,31 +1,27 @@
-male reacting: 33 own-behaviour arrows, 126 (own, partner, next) triples
+male reacting: 29 own-behaviour arrows, 115 (own, partner, next) triples
   A -> A  when partner's latest is: E,I,W,Y
   A -> S  when partner's latest is: E,I,W,Y
   A -> D  when partner's latest is: E,I,W,Y
-  A -> H  when partner's latest is: E
   A -> \  when partner's latest is: I,W
-  A -> X  when partner's latest is: I,W
   A -> C  when partner's latest is: I
   D -> A  when partner's latest is: E,I,W,Y
   D -> S  when partner's latest is: E,I,W,Y
-  D -> D  when partner's latest is: E,I
   D -> H  when partner's latest is: E,I,W,Y
   D -> C  when partner's latest is: W,Y
   H -> H  when partner's latest is: E,I,U,W,Y
   H -> J  when partner's latest is: E,I,W,Y
-  H -> \  when partner's latest is: E,W,Y
+  H -> \  when partner's latest is: W,Y
   H -> X  when partner's latest is: E,I,W,Y
   H -> M  when partner's latest is: E,I,W,Y
   J -> A  when partner's latest is: E,I,W,Y
   J -> D  when partner's latest is: E,I,W,Y
   J -> H  when partner's latest is: E,I,W,Y
-  J -> J  when partner's latest is: I,Y
   J -> C  when partner's latest is: E,I,W,Y
-  \ -> \  when partner's latest is: E,I,W,Y
+  \ -> \  when partner's latest is: E,W,Y
   \ -> X  when partner's latest is: E,W,Y
   X -> Z  when partner's latest is: E,W,Y
   X -> X  when partner's latest is: E,I,W,Y
-  M -> A  when partner's latest is: E,I,W,Y
+  M -> A  when partner's latest is: E,W
   M -> D  when partner's latest is: E,I,Y
   M -> H  when partner's latest is: E,I,U,W,Y
   M -> J  when partner's latest is: E,I,W,Y

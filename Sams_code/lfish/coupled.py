@@ -22,7 +22,7 @@ animal's behaviour and whose output O is its OWN.  This module implements exactl
 
 Both machines are learned with L* (Angluin) from a teacher built on the noise-cleaned recordings,
 exactly like the other machines (see teachers.py for the noise rule; the same rule is used here:
-an arrow is real iff it occurs in >= k recordings and carries >= p of the traffic ARRIVING at its
+an arrow is real iff it occurs in >= k recordings and carries >= p (10% by default for the reactive machines) of the traffic ARRIVING at its
 target, where the target is "behaviour b performed while the partner's latest behaviour is i").
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ from .machines import unfold
 from .traces import Trace
 
 NONE = None          # "nothing yet"
-DEFAULT_IO = dict(min_support=2, min_prob=0.08)
+DEFAULT_IO = dict(min_support=2, min_prob=0.10)
 
 
 def role_of(sym: str) -> str:

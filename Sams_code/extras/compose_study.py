@@ -23,7 +23,7 @@ from lfish.machines import project
 from lfish.teachers import WindowTeacher
 from lfish.traces import Trace, alphabet_of, build_traces, split_by_group
 
-K, P = 2, 0.08
+K, P = 2, 0.08   # own-order models; the reactive machines use lfish.coupled.DEFAULT_IO (10%)
 
 
 class Pairs:

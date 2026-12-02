@@ -1,7 +1,7 @@
-female reacting: 14 own-behaviour arrows, 117 (own, partner, next) triples
+female reacting: 14 own-behaviour arrows, 110 (own, partner, next) triples
   W -> W  when partner's latest is: A,C,D,H,J,M,S,X,\
   W -> E  when partner's latest is: A,C,D,H,J,M,S,X,\
-  W -> Y  when partner's latest is: A,D,H,J,M,S
+  W -> Y  when partner's latest is: D,M,S
   E -> W  when partner's latest is: A,C,D,H,J,M,S,X,\
   E -> E  when partner's latest is: A,C,D,H,J,M,S,X,\
   E -> Y  when partner's latest is: A,C,D,H,M,S,X,\
@@ -10,6 +10,6 @@ female reacting: 14 own-behaviour arrows, 117 (own, partner, next) triples
   Y -> Y  when partner's latest is: A,C,D,H,J,M,S,X,\
   Y -> U  when partner's latest is: H,M
   Y -> I  when partner's latest is: A,C,D,H,J,M,S,X,\
-  I -> E  when partner's latest is: C,D,H,J,M
+  I -> E  when partner's latest is: C,H
   I -> Y  when partner's latest is: A,C,D,H,J,M,S,X,\
   I -> I  when partner's latest is: A,C,D,H,J,M,S,X,\

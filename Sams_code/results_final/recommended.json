@@ -45,21 +45,21 @@
   "reactive": {
     "female": {
       "lstar_states": 6,
-      "membership_queries": 1449,
+      "membership_queries": 1450,
       "lstar_agrees": true,
       "unfold_lossless": true,
       "states": 5,
-      "triples": 117,
+      "triples": 110,
       "arrows": 14
     },
     "male": {
       "lstar_states": 9,
-      "membership_queries": 2598,
+      "membership_queries": 2599,
       "lstar_agrees": true,
       "unfold_lossless": true,
       "states": 10,
-      "triples": 126,
-      "arrows": 33
+      "triples": 115,
+      "arrows": 29
     }
   }
 }
