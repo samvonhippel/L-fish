@@ -24,6 +24,11 @@ from .machines import DEFAULT, build_three, write_machine
 from .traces import alphabet_of, build_traces
 
 
+# The whole pipeline, re-runnable any time:
+#   1. load every .CPR (duplicates removed)  2. build traces (all behaviours kept)
+#   3. L* -> female, male and combined machines (one state per keystroke)
+#   4. L* -> reactive female/male machines + composition   5. write pictures, text, json.
+# Same data + same code => same output (all randomness is seeded).
 def main(argv=None):
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

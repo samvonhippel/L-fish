@@ -31,6 +31,7 @@ PHASE_FOLDERS = ("COURTSH", "COURT", "PARENT", "PCOURT", "PRECOURT")
 
 
 @dataclass(frozen=True)
+# One key press: which key, and when it went down / up (in clock ticks).
 class Interval:
     key: str          # opaque behavior label, e.g. "k17"
     start: int        # clock ticks
@@ -38,6 +39,9 @@ class Interval:
 
 
 @dataclass
+# One parsed BEAST .CPR file = one observer coding one animal for one recording.
+# `meta` holds tank / female / male side / trial parsed from the free-text header;
+# `content_hash` identifies duplicate copies of the same recording.
 class Session:
     path: str
     header: str
@@ -57,6 +61,8 @@ class Session:
         return sorted((iv.start, iv.key) for iv in self.intervals)
 
 
+# Recording phase (COURT / PARENT / PCOURT / PRECOURT) is read from the folder name, because the
+# files themselves do not say.  Loose files outside the folders are courtship sessions.
 def _phase_from_path(path: str) -> str:
     parts = os.path.normpath(path).split(os.sep)
     for p in reversed(parts[:-1]):
@@ -65,8 +71,11 @@ def _phase_from_path(path: str) -> str:
     return "COURT"  # loose F/R-prefixed files next to the folders are courtship sessions
 
 
+# Pull tank, trial, female number, male side, day and date out of the header text with regexes.
+# Missing fields become None (never guessed).
 def parse_header(header: str) -> Dict[str, Optional[str]]:
     h = header.lower()
+    # first capture group of `pattern` in the lower-cased header, or None
     def grab(pattern):
         m = re.search(pattern, h)
         return m.group(1) if m else None
@@ -80,6 +89,9 @@ def parse_header(header: str) -> Dict[str, Optional[str]]:
     }
 
 
+# Parse the text of a .CPR file: header line, 'TIME= <ticks/s>', then key events.  Two layouts are
+# understood: 'key start end' triples, and 'time+key' / 'time-key' press/release pairs.
+# Anything odd is recorded in Session.warnings instead of being silently skipped.
 def parse_cpr_text(text: str, path: str = "<memory>") -> Session:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     first, _, rest = text.partition("\n")
@@ -150,11 +162,13 @@ def parse_cpr_text(text: str, path: str = "<memory>") -> Session:
     )
 
 
+# Read one file from disk (latin-1 because the legacy files are not UTF-8) and parse it.
 def load_cpr(path: str) -> Session:
     with open(path, "rb") as f:
         return parse_cpr_text(f.read().decode("latin-1"), path)
 
 
+# All .CPR files under `root`, in sorted order so every run sees the data in the same order.
 def find_cpr_files(root: str) -> List[str]:
     out = []
     for d, _, files in os.walk(root):

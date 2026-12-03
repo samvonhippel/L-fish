@@ -44,6 +44,7 @@ DEFAULT_IO = dict(min_support=2, min_prob=0.05)
 DEFAULT_MODES = {"F": "latest", "M": "ongoing"}
 
 
+# 'F' or 'M': the animal that produced a symbol like 'F:k17'.
 def role_of(sym: str) -> str:
     return sym[0]
 
@@ -89,6 +90,7 @@ def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob
     return allowed
 
 
+# Encode one reactive step as a single L* symbol 'partner>own', e.g. 'M:k30>F:k17'.
 def _pair(i, b) -> str:
     return f"{'-' if i is NONE else i}>{b}"
 
@@ -107,6 +109,8 @@ class IOTeacher:
         self.supported = sorted({(p1, p2) for (a, p2) in self.A for p1 in self.alphabet
                                  if p1.split(">", 1)[1] == a})
 
+    # A word of steps is possible iff its first step is allowed from the unknown start and every
+    # later step is an allowed triple given the previous step's own output.
     def possible(self, w) -> bool:
         if not w:
             return True
@@ -114,10 +118,12 @@ class IOTeacher:
             return False
         return all((w[k].split(">", 1)[1], w[k + 1]) in self.A for k in range(len(w) - 1))
 
+    # L* membership query (counted for reporting).
     def membership(self, w) -> bool:
         self.n_membership += 1
         return self.possible(w)
 
+    # Shortest prefix of w on which the hypothesis and the teacher differ, else None.
     def _first_disagreement(self, hyp: DFA, w):
         q = hyp.start
         if (q in hyp.accepting) != self.possible(()):
@@ -131,6 +137,8 @@ class IOTeacher:
                 return None
         return None
 
+    # L* equivalence query, approximated by testing: first every supported two-step pattern, then
+    # random walks (seeded).  Returns a counterexample word or None if none was found.
     def equivalence(self, hyp: DFA):
         self.n_equivalence += 1
         for g in self.supported:
@@ -171,6 +179,7 @@ class IOMachine:
     def __init__(self, role: str, triples: Set[tuple], dfa: DFA, checks: dict, mode: str = "latest"):
         self.role, self.triples, self.dfa, self.checks, self.mode = role, triples, dfa, checks, mode
 
+    # Is `sym` allowed as the animal's next behaviour, given its last behaviour and the partner's input?
     def licensed(self, own, partner, sym) -> bool:
         if (own, partner, sym) in self.triples:
             return True
@@ -186,6 +195,9 @@ class IOMachine:
         return e
 
 
+# Learn one animal's reactive machine: noise rule -> triples -> L* (minimal DFA) -> unfold to one
+# state per keystroke.  Two self-checks are stored: L* agrees with a direct construction, and the
+# unfold step lost nothing.
 def learn_io_machine(traces: Sequence[Trace], role: str, params: dict = DEFAULT_IO, seed: int = 0, mode: str = "latest") -> IOMachine:
     triples = learn_triples(traces, role, params["min_support"], params["min_prob"], mode)
     teacher = IOTeacher(triples, seed=seed)
@@ -206,6 +218,8 @@ class Composition:
     def __init__(self, female: IOMachine, male: IOMachine):
         self.m = {"F": female, "M": male}
 
+    # For each step of the joint word, is it allowed by that animal's own machine given the partner's
+    # input at that moment?  (the composition's single step rule)
     def licensed(self, word: Sequence[str]) -> List[bool]:
         """Teacher-forced: the global state is read off the observed word (last F, last M), and
         each event must be licensed by its owner's machine given the partner's current state."""
@@ -228,6 +242,7 @@ class Composition:
             out.append(self.m[role_of(s)].licensed(a, i, b))
         return out
 
+    # Share of steps of `word` licensed by the composition (1.0 for an empty word).
     def explained_fraction(self, word: Sequence[str]) -> float:
         l = self.licensed(word)
         return sum(l) / len(l) if l else 1.0
@@ -275,6 +290,8 @@ def build_coupled(traces: Sequence[Trace], params: dict = DEFAULT_IO, modes: dic
     return f, m, Composition(f, m)
 
 
+# Write pictures/text/json for both reactive machines plus composition.txt (its definition and
+# the amount of training data).
 def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] = (), params: dict = DEFAULT_IO, modes: dict = DEFAULT_MODES) -> dict:
     import json, os, shutil, subprocess
     from .traces import alphabet_of

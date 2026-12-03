@@ -14,6 +14,9 @@ Symbol = Hashable
 Word = Tuple[Symbol, ...]
 
 
+# A (possibly partial) deterministic finite automaton.  delta maps (state, symbol) -> state.
+# `accepting=None` means every state accepts, which is how we model 'any prefix of behaviour is
+# fine' (the sheet's 'every state is initial/valid'); a real accepting set (e.g. mating) can be given.
 class DFA:
     def __init__(self, alphabet: Sequence[Symbol], start: int,
                  delta: Dict[Tuple[int, Symbol], int], accepting: Optional[Iterable[int]] = None,
@@ -30,6 +33,8 @@ class DFA:
     def step(self, q: int, a: Symbol) -> Optional[int]:
         return self.delta.get((q, a))
 
+    # Follow `word` from state q (default: start).  Returns the final state, or None as soon as a
+    # transition is missing (the behaviour is 'impossible' in the model).
     def run(self, word: Iterable[Symbol], q: Optional[int] = None) -> Optional[int]:
         q = self.start if q is None else q
         for a in word:
@@ -38,6 +43,7 @@ class DFA:
                 return None
         return q
 
+    # A word is accepted iff it can be run to completion and ends in an accepting state.
     def accepts(self, word: Iterable[Symbol]) -> bool:
         q = self.run(word)
         return q is not None and q in self.accepting
@@ -122,6 +128,7 @@ class DFA:
             lines.append(f"  q{q}{'*' if q in t.accepting else ' '}: {outs}")
         return "\n".join(lines)
 
+    # Graphviz text for the trimmed DFA (sink removed); accepting states drawn as double circles.
     def to_dot(self, label=str, weights: Optional[Dict[Tuple[int, Symbol], float]] = None) -> str:
         t = self.trimmed()
         out = ["digraph DFA {", "  rankdir=LR;", "  node [shape=circle];", "  __s [shape=point];"]
@@ -134,6 +141,7 @@ class DFA:
         out.append("}")
         return "\n".join(out)
 
+    # Machine-readable dump of the trimmed DFA (alphabet, start, accepting, transitions).
     def to_json(self) -> dict:
         t = self.trimmed()
         return {"alphabet": [str(a) for a in t.alphabet], "start": t.start,

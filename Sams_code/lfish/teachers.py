@@ -37,6 +37,8 @@ from .automata import DFA, Word
 from .traces import Trace
 
 
+# Lower end of the Wilson 95% confidence interval for a proportion c/n; more reliable than c/n
+# when n is small.  Used by the optional 'wilson' noise rule.
 def _wilson_lower(c: int, n: int, z: float = 1.96) -> float:
     p = c / n
     d = 1 + z * z / n
@@ -166,6 +168,7 @@ class WindowTeacher:
         A = self.allowed
         return all(w[i:i + n] in A for i in range(len(w) - n + 1))
 
+    # L* membership query: is w a possible behaviour sequence?  (counted for reporting)
     def membership(self, w: Word) -> bool:
         self.n_membership += 1
         return self.possible(w)

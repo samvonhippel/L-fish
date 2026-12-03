@@ -37,6 +37,7 @@ from .cpr import Session
 
 
 @dataclass
+# One sequence of behaviours: symbols ('F:k17' / 'M:k30'), onset times and (joint traces) end times.
 class Trace:
     id: str
     group: str                      # trials / animals that must not straddle train and test
@@ -51,6 +52,7 @@ class Trace:
 
 
 @dataclass
+# Counters describing what build_traces dropped or merged, so nothing is silent.
 class BuildReport:
     n_sessions: int = 0
     n_traces: int = 0
@@ -60,6 +62,7 @@ class BuildReport:
     unpaired: List[str] = field(default_factory=list)
 
 
+# (date, clock window) from a header; used to match a female's file with her male partners' files.
 def _window(header: str):
     m = re.search(r"(\d{1,2}-\d{1,2}-\d{2}),\s*([\d:]+-[\d:]+)", header)
     return m.groups() if m else (None, None)
@@ -200,5 +203,6 @@ def split_by_group(traces: Sequence[Trace], test_fraction: float = 0.25, seed: i
     return train, test
 
 
+# Sorted set of every symbol that occurs.
 def alphabet_of(traces: Sequence[Trace]) -> Tuple[str, ...]:
     return tuple(sorted({a for t in traces for a in t.symbols}))

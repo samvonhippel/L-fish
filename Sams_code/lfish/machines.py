@@ -144,10 +144,12 @@ def key_letter(sym: str) -> str:
     return KEY_LETTERS.get(n, str(n))
 
 
+# Display label for a symbol: the keyboard letter, backslash-escaped for graphviz.
 def _num(sym: str) -> str:
     return key_letter(sym).replace("\\", "\\\\")      # escaped for graphviz
 
 
+# Blue for female symbols (F:...), orange for male symbols (M:...).
 def _color(sym: str) -> str:
     return FEMALE_COLOR if sym[0] == "F" else MALE_COLOR
 
@@ -171,6 +173,8 @@ def to_dot(dfa: DFA, title: str = "") -> str:
     return "\n".join(L)
 
 
+# Write one machine as .dot (graph), .png (rendered if graphviz exists), .txt (human-readable
+# transition list) and .json (machine-readable).  Rerunning overwrites, so outputs never go stale.
 def write_machine(name: str, m: dict, out_dir: str) -> None:
     import os
     dfa = m["dfa"]
@@ -191,6 +195,7 @@ def write_machine(name: str, m: dict, out_dir: str) -> None:
         subprocess.run(["dot", "-Tpng", "-Gdpi=110", base + ".dot", "-o", base + ".png"], check=False)
 
 
+# Opt-in (not run by default): the cross-animal interaction table and its picture.
 def write_interaction(traces: Sequence[Trace], combined: dict, out_dir: str) -> list:
     import os
     rows = interaction(traces, combined["dfa"])

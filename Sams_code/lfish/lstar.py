@@ -46,6 +46,10 @@ from .automata import DFA, Symbol, Word
 CE_MODES = ("angluin", "mp", "rs")
 
 
+# Angluin's L*.  Keeps an observation table: rows S (prefixes) and S.A (their one-letter
+# extensions), columns E (distinguishing suffixes), cell = teacher.membership(s+e).
+# Loop: make the table closed and consistent -> build a hypothesis DFA -> ask the teacher an
+# equivalence query -> add the counterexample -> repeat.  The final DFA is the MINIMAL one (Myhill-Nerode).
 class LStar:
     def __init__(self, alphabet: Sequence[Symbol], teacher, ce_mode: str = "rs",
                  max_rounds: int = 10_000, max_states: Optional[int] = None,
@@ -90,6 +94,7 @@ class LStar:
         self._in_S.add(s)
         return True
 
+    # Add a distinguishing suffix (column); returns False if it was already there.
     def _add_col(self, e: Word) -> bool:
         if e in self._in_E:
             return False
