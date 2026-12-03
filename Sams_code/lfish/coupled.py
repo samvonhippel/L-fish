@@ -200,6 +200,12 @@ class IOMachine:
 # unfold step lost nothing.
 def learn_io_machine(traces: Sequence[Trace], role: str, params: dict = DEFAULT_IO, seed: int = 0, mode: str = "latest") -> IOMachine:
     triples = learn_triples(traces, role, params["min_support"], params["min_prob"], mode)
+    return machine_from_triples(triples, role, seed, mode)
+
+
+# The L* + unfold + checks half of learn_io_machine, usable on ANY set of allowed triples (the
+# consensus machine in consensus.py feeds it the arrows that survive the vote).
+def machine_from_triples(triples: Set[tuple], role: str, seed: int = 0, mode: str = "latest") -> IOMachine:
     teacher = IOTeacher(triples, seed=seed)
     learner = LStar(teacher.alphabet, teacher, ce_mode="rs")
     res = learner.run()
