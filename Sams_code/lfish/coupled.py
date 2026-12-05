@@ -329,7 +329,7 @@ def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] =
         for (a, i, b), c in w.cnt.items():
             marg[(a, b)] += c; tot[a] += c
         marg = {k: v / tot[k[0]] for k, v in marg.items()}
-        open(base + ".dot", "w").write(io_dot(mach, partner, accept, marg))
+        open(base + ".dot", "w").write(io_dot(mach, partner, accept))
         rows = [[a if a is not NONE else None, i if i is not NONE else None, b, round(pr.get((a, i, b), 0.0), 4)]
                 for a, i, b in sorted(mach.triples, key=str)]
         json.dump({"role": mach.role, "triples [own_last, partner_input, next, P(next | own_last, partner_input)]": rows}, open(base + ".json", "w"), indent=1)
