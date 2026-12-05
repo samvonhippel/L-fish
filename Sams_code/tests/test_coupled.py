@@ -57,3 +57,18 @@ def test_ongoing_mode_uses_end_times_and_idle():
     t = Trace("t", "g", "joint", ("F:k1", "F:k2", "M:k3", "M:k3"), (0, 4, 5, 12), (), (2, 9, 6, 13))
     assert [i for _, i, _ in io_events(t, "M", "ongoing")] == ["F:k2", "~"]
     assert [i for _, i, _ in io_events(t, "M", "latest")] == ["F:k2", "F:k2"]
+
+
+def test_rescue_keeps_arrow_seen_in_many_recordings():
+    """An arrow below the 5% share cut survives iff it occurs in >= rescue_recordings recordings."""
+    from lfish.coupled import learn_triples
+    from lfish.traces import Trace
+    def tr(n, extra):
+        syms = ("M:k30", "F:k17") * 30 + extra
+        return Trace(f"t{n}", f"g{n}", "joint", syms, tuple(float(i) for i in range(len(syms))), (), tuple(float(i) + .5 for i in range(len(syms))))
+    rare = ("F:k17", "F:k22")                      # a rare F->F step added to 6 recordings
+    traces = [tr(n, rare if n < 6 else ()) for n in range(12)]
+    # make F:k22 common elsewhere so the rare arrow is far below 5% of arrivals at it
+    base = learn_triples(traces, "F", 2, 0.05, "latest", 0)
+    resc = learn_triples(traces, "F", 2, 0.05, "latest", 5)
+    assert resc >= base and len(resc) >= len(base)

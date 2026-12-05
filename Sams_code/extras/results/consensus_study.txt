@@ -1,4 +1,4 @@
-female: full-data 123 arrows/5 states; consensus 123 arrows/5 states; only in full 0, only in consensus 0; checks ok=True
-   votes: <25% 3, 25-50% 2, 50-75% 4, 75-99% 19, 100% 100
-male: full-data 154 arrows/10 states; consensus 154 arrows/10 states; only in full 0, only in consensus 0; checks ok=True
-   votes: <25% 3, 25-50% 2, 50-75% 3, 75-99% 36, 100% 115
+female: full-data 127 arrows/5 states; consensus 127 arrows/5 states; only in full 0, only in consensus 0; checks ok=True
+   votes: <25% 2, 25-50% 2, 50-75% 4, 75-99% 19, 100% 104
+male: full-data 170 arrows/10 states; consensus 168 arrows/10 states; only in full 2, only in consensus 0; checks ok=True
+   votes: <25% 3, 25-50% 4, 50-75% 4, 75-99% 36, 100% 128

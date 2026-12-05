@@ -28,7 +28,7 @@ def arrow_votes(traces: Sequence[Trace], role: str, repeats: int = 40, holdout: 
     c = Counter()
     for r in range(repeats):
         train, _ = split_by_group(traces, holdout, seed * 100_003 + r)
-        for x in learn_triples(train, role, params["min_support"], params["min_prob"], mode):
+        for x in learn_triples(train, role, params["min_support"], params["min_prob"], mode, params.get("rescue_recordings", 0)):
             c[x] += 1
     return {x: n / repeats for x, n in c.items()}
 

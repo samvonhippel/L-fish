@@ -42,7 +42,7 @@ FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 # own traffic, every behaviour that is reached in some consistent way keeps a state (no key is
 # declared invalid), a stray route into a busy state is cut, and a rare behaviour is not penalised
 # for being rare.  Alternatives (share="from", method="binom") remain selectable; see noise_study.py.
-DEFAULT = dict(window=2, min_support=2, min_prob=0.05, method="ratio", share="to", rare_enrich=0.0)
+DEFAULT = dict(window=2, min_support=2, min_prob=0.05, method="ratio", share="to", rare_enrich=0.0, rescue_recordings=10)
 
 
 def project(traces: Sequence[Trace], role: str) -> List[Trace]:

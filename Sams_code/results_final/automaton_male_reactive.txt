@@ -1,37 +1,48 @@
-male reacting (ongoing partner input): 36 own-behaviour arrows, 154 (own, partner, next) triples
-  A -> A  when partner's latest is: E,I,W,Y,idle
-  A -> S  when partner's latest is: E,I,W,Y,idle
-  A -> D  when partner's latest is: E,I,W,Y,idle
-  A -> H  when partner's latest is: E,I,W,Y,idle
-  A -> \  when partner's latest is: W,idle
-  A -> X  when partner's latest is: I,idle
-  A -> C  when partner's latest is: idle
-  S -> H  when partner's latest is: E,Y
-  D -> A  when partner's latest is: E,I,W,Y,idle
-  D -> S  when partner's latest is: E,I,W,Y,idle
-  D -> D  when partner's latest is: E,I,W,Y,idle
-  D -> H  when partner's latest is: E,I,W,Y,idle
-  D -> \  when partner's latest is: W
-  D -> C  when partner's latest is: W,Y
-  H -> D  when partner's latest is: E,W
-  H -> H  when partner's latest is: E,I,W,Y,idle
-  H -> J  when partner's latest is: E,I,W,Y,idle
-  H -> \  when partner's latest is: W,Y,idle
-  H -> X  when partner's latest is: E,I,Y,idle
-  H -> M  when partner's latest is: E,I,W,Y,idle
-  J -> A  when partner's latest is: E,I,W,Y,idle
-  J -> D  when partner's latest is: E,I,W,Y,idle
-  J -> H  when partner's latest is: E,I,W,Y,idle
-  J -> J  when partner's latest is: E,I,Y,idle
-  J -> C  when partner's latest is: I,Y,idle
-  \ -> \  when partner's latest is: E,I,W,idle
-  \ -> X  when partner's latest is: W,Y,idle
-  X -> Z  when partner's latest is: idle
-  X -> X  when partner's latest is: I,W,idle
-  M -> A  when partner's latest is: E,W,Y,idle
-  M -> D  when partner's latest is: E,I,W,Y,idle
-  M -> H  when partner's latest is: E,I,W,Y,idle
-  M -> J  when partner's latest is: E,I,W,Y,idle
-  M -> \  when partner's latest is: E,I,W,Y,idle
-  M -> X  when partner's latest is: E,I,W,Y,idle
-  M -> M  when partner's latest is: E,I,W,Y,idle
+male reacting (ongoing partner input): 47 own-behaviour arrows, 170 (own, partner, next) triples
+  A -> A  P=0.36  when partner's input is: E,I,W,Y,idle
+  A -> S  P=0.07  when partner's input is: E,I,W,Y,idle
+  A -> D  P=0.40  when partner's input is: E,I,W,Y,idle
+  A -> H  P=0.14  when partner's input is: E,I,W,Y,idle
+  A -> \  P=0.01  when partner's input is: W,idle
+  A -> X  P=0.00  when partner's input is: I,idle
+  A -> C  P=0.00  when partner's input is: idle
+  A -> M  P=0.02  when partner's input is: idle
+  S -> A  P=0.10  when partner's input is: idle
+  S -> H  P=0.83  when partner's input is: E,I,W,Y,idle
+  S -> M  P=0.07  when partner's input is: idle
+  D -> A  P=0.39  when partner's input is: E,I,W,Y,idle
+  D -> S  P=0.06  when partner's input is: E,I,W,Y,idle
+  D -> D  P=0.08  when partner's input is: E,I,W,Y,idle
+  D -> H  P=0.41  when partner's input is: E,I,W,Y,idle
+  D -> \  P=0.00  when partner's input is: W
+  D -> C  P=0.00  when partner's input is: W,Y
+  D -> M  P=0.05  when partner's input is: idle
+  H -> A  P=0.02  when partner's input is: idle
+  H -> D  P=0.01  when partner's input is: E,W,idle
+  H -> H  P=0.20  when partner's input is: E,I,W,Y,idle
+  H -> J  P=0.19  when partner's input is: E,I,W,Y,idle
+  H -> \  P=0.01  when partner's input is: W,Y,idle
+  H -> X  P=0.00  when partner's input is: E,I,Y,idle
+  H -> M  P=0.57  when partner's input is: E,I,W,Y,idle
+  J -> A  P=0.21  when partner's input is: E,I,W,Y,idle
+  J -> D  P=0.20  when partner's input is: E,I,W,Y,idle
+  J -> H  P=0.51  when partner's input is: E,I,W,Y,idle
+  J -> J  P=0.07  when partner's input is: E,I,W,Y,idle
+  J -> C  P=0.01  when partner's input is: I,Y,idle
+  \ -> A  P=0.18  when partner's input is: idle
+  \ -> D  P=0.05  when partner's input is: idle
+  \ -> H  P=0.22  when partner's input is: idle
+  \ -> \  P=0.28  when partner's input is: E,I,W,idle
+  \ -> X  P=0.09  when partner's input is: W,Y,idle
+  \ -> M  P=0.18  when partner's input is: idle
+  X -> H  P=0.35  when partner's input is: idle
+  X -> Z  P=0.24  when partner's input is: idle
+  X -> X  P=0.41  when partner's input is: I,W,idle
+  C -> H  P=1.00  when partner's input is: idle
+  M -> A  P=0.04  when partner's input is: E,W,Y,idle
+  M -> D  P=0.03  when partner's input is: E,I,W,Y,idle
+  M -> H  P=0.20  when partner's input is: E,I,W,Y,idle
+  M -> J  P=0.14  when partner's input is: E,I,W,Y,idle
+  M -> \  P=0.02  when partner's input is: E,I,W,Y,idle
+  M -> X  P=0.01  when partner's input is: E,I,W,Y,idle
+  M -> M  P=0.56  when partner's input is: E,I,W,Y,idle

@@ -5,15 +5,16 @@
     "min_prob": 0.05,
     "method": "ratio",
     "share": "to",
-    "rare_enrich": 0.0
+    "rare_enrich": 0.0,
+    "rescue_recordings": 10
   },
   "machines": {
     "combined": {
       "states": 16,
       "traces": 299,
       "events": 82230,
-      "lstar_states": 13,
-      "membership_queries": 1915,
+      "lstar_states": 15,
+      "membership_queries": 2911,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,
@@ -23,8 +24,8 @@
       "states": 5,
       "traces": 60,
       "events": 11370,
-      "lstar_states": 5,
-      "membership_queries": 135,
+      "lstar_states": 3,
+      "membership_queries": 56,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,
@@ -34,8 +35,8 @@
       "states": 11,
       "traces": 299,
       "events": 70860,
-      "lstar_states": 8,
-      "membership_queries": 556,
+      "lstar_states": 9,
+      "membership_queries": 720,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,
@@ -45,21 +46,21 @@
   "reactive": {
     "female": {
       "lstar_states": 6,
-      "membership_queries": 1453,
+      "membership_queries": 1454,
       "lstar_agrees": true,
       "unfold_lossless": true,
       "states": 5,
-      "triples": 123,
-      "arrows": 14
+      "triples": 127,
+      "arrows": 17
     },
     "male": {
-      "lstar_states": 10,
-      "membership_queries": 3719,
+      "lstar_states": 11,
+      "membership_queries": 4632,
       "lstar_agrees": true,
       "unfold_lossless": true,
       "states": 10,
-      "triples": 154,
-      "arrows": 36
+      "triples": 170,
+      "arrows": 47
     }
   }
 }

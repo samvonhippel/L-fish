@@ -1,15 +1,18 @@
-female reacting (latest partner input): 14 own-behaviour arrows, 123 (own, partner, next) triples
-  W -> W  when partner's latest is: A,C,D,H,J,M,S,X,\
-  W -> E  when partner's latest is: A,C,D,H,J,M,S,X,\
-  W -> Y  when partner's latest is: A,D,H,J,M,S,X
-  E -> W  when partner's latest is: A,C,D,H,J,M,S,X,\
-  E -> E  when partner's latest is: A,C,D,H,J,M,S,X,\
-  E -> Y  when partner's latest is: A,C,D,H,J,M,S,X,\
-  Y -> W  when partner's latest is: A,M,X
-  Y -> E  when partner's latest is: A,C,D,H,J,M,S,X,\
-  Y -> Y  when partner's latest is: A,C,D,H,J,M,S,X,\
-  Y -> U  when partner's latest is: H,M
-  Y -> I  when partner's latest is: A,C,D,H,J,M,S,X,\
-  I -> E  when partner's latest is: A,C,D,H,J,M,\
-  I -> Y  when partner's latest is: A,C,D,H,J,M,S,X,\
-  I -> I  when partner's latest is: A,C,D,H,J,M,S,X,\
+female reacting (latest partner input): 17 own-behaviour arrows, 127 (own, partner, next) triples
+  W -> W  P=0.42  when partner's input is: A,C,D,H,J,M,S,X,\
+  W -> E  P=0.40  when partner's input is: A,C,D,H,J,M,S,X,\
+  W -> Y  P=0.16  when partner's input is: A,D,H,J,M,S,X
+  W -> I  P=0.01  when partner's input is: M
+  E -> W  P=0.37  when partner's input is: A,C,D,H,J,M,S,X,\
+  E -> E  P=0.37  when partner's input is: A,C,D,H,J,M,S,X,\
+  E -> Y  P=0.24  when partner's input is: A,C,D,H,J,M,S,X,\
+  E -> I  P=0.02  when partner's input is: M
+  Y -> W  P=0.03  when partner's input is: A,H,M,X
+  Y -> E  P=0.23  when partner's input is: A,C,D,H,J,M,S,X,\
+  Y -> Y  P=0.32  when partner's input is: A,C,D,H,J,M,S,X,\
+  Y -> U  P=0.00  when partner's input is: H,M
+  Y -> I  P=0.42  when partner's input is: A,C,D,H,J,M,S,X,\
+  I -> W  P=0.01  when partner's input is: M
+  I -> E  P=0.10  when partner's input is: A,C,D,H,J,M,\
+  I -> Y  P=0.46  when partner's input is: A,C,D,H,J,M,S,X,\
+  I -> I  P=0.42  when partner's input is: A,C,D,H,J,M,S,X,\

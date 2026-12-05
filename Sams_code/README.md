@@ -30,7 +30,8 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `run.py` | command line |
 
 Noise rule (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 5% of
-all traffic arriving at b. Tests: `python -m pytest tests`.
+all traffic arriving at b, OR occurs in >= 10 recordings (the rescue: real habits recur across many
+independent recordings, observer slips do not; see `extras/rescue_sweep.py`). Tests: `python -m pytest tests`.
 
 ## Everything else (`extras/`)
 Not needed to run the tool: Alergia cross-check, parameter sweep, synthetic benchmark, noise-rule study,
