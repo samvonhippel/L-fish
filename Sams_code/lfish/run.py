@@ -58,11 +58,7 @@ def main(argv=None):
     info = {}
     built = build_three(traces)
     from .rare import write_rare
-    from .orders import build_pasts
     write_rare(built, traces, a.out)                       # facts behind every rare arrow -> rare_report.{txt,json}
-    pasts = build_pasts(traces, a.out)                     # machines that remember the last 2 and 3 behaviours
-    for k, v in pasts.items():
-        print(f"{k}: {v['states']} states, {v['arrows']} arrows, checks ok={v['unfold_lossless']}, picture={v['png']}")
     for name, m in built.items():
         write_machine(name, m, a.out)
         info[name] = {"states": m["dfa"].n_states - 1, "traces": m["n_traces"], "events": m["n_events"],
@@ -74,7 +70,7 @@ def main(argv=None):
     coupled = write_coupled(traces, a.out, accept=[x.strip().upper() for x in a.accept.split(",") if x.strip()])
     for k, v in coupled.items():
         print(f"{k} (reactive): {v['states']} states, {v['arrows']} arrows, checks ok={v['lstar_agrees'] and v['unfold_lossless']} -> {a.out}/automaton_{k}_reactive.*")
-    json.dump({"params": DEFAULT, "machines": info, "reactive": coupled, "longer_memory": pasts}, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
+    json.dump({"params": DEFAULT, "machines": info, "reactive": coupled}, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
 
 
 if __name__ == "__main__":

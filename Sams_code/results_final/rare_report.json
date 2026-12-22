@@ -79,18 +79,18 @@
     "share_of_target_entries": 0.0016
    },
    {
-    "arrow": "K lead -> D glue",
-    "events": 2,
-    "recordings": 2,
-    "share_of_source_exits": 0.0011,
-    "share_of_target_entries": 0.0008
-   },
-   {
     "arrow": "K lead -> Z",
     "events": 2,
     "recordings": 2,
     "share_of_source_exits": 0.0011,
     "share_of_target_entries": 0.0003
+   },
+   {
+    "arrow": "K lead -> D glue",
+    "events": 2,
+    "recordings": 2,
+    "share_of_source_exits": 0.0011,
+    "share_of_target_entries": 0.0008
    }
   ],
   "behaviours": [
@@ -215,13 +215,6 @@
     "share_of_target_entries": 0.0033
    },
    {
-    "arrow": "J zig zag -> C",
-    "events": 8,
-    "recordings": 7,
-    "share_of_source_exits": 0.0017,
-    "share_of_target_entries": 0.0016
-   },
-   {
     "arrow": "O bump right -> E bump left",
     "events": 8,
     "recordings": 6,
@@ -234,6 +227,13 @@
     "recordings": 6,
     "share_of_source_exits": 0.0016,
     "share_of_target_entries": 0.0036
+   },
+   {
+    "arrow": "J zig zag -> C",
+    "events": 8,
+    "recordings": 7,
+    "share_of_source_exits": 0.0017,
+    "share_of_target_entries": 0.0016
    },
    {
     "arrow": "C -> K lead",

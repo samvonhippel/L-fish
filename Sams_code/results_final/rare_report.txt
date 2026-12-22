@@ -10,8 +10,8 @@ RARE arrows (real, in the full machine, marginal at both ends) and the behaviour
   K lead -> C: 4 events in 2 recordings; 0.2% of its source's exits, 0.1% of its target's entries
   M bite / chase -> D glue: 4 events in 4 recordings; 0.1% of its source's exits, 0.2% of its target's entries
   S bore -> K lead: 3 events in 2 recordings; 0.0% of its source's exits, 0.2% of its target's entries
-  K lead -> D glue: 2 events in 2 recordings; 0.1% of its source's exits, 0.1% of its target's entries
   K lead -> Z: 2 events in 2 recordings; 0.1% of its source's exits, 0.0% of its target's entries
+  K lead -> D glue: 2 events in 2 recordings; 0.1% of its source's exits, 0.1% of its target's entries
   rarest behaviours: V creep (38 events, 24/91 recordings); X place (773 events, 64/91 recordings); K lead (1894 events, 20/91 recordings); D glue (2458 events, 78/91 recordings); J zig zag (4588 events, 31/91 recordings)
 
 == combined: 14 rare arrows
@@ -23,9 +23,9 @@ RARE arrows (real, in the full machine, marginal at both ends) and the behaviour
   E bump left -> C: 12 events in 6 recordings; 0.5% of its source's exits, 0.2% of its target's entries
   K lead -> M bite / chase: 11 events in 8 recordings; 0.6% of its source's exits, 0.2% of its target's entries
   Z -> O bump right: 9 events in 7 recordings; 0.1% of its source's exits, 0.3% of its target's entries
-  J zig zag -> C: 8 events in 7 recordings; 0.2% of its source's exits, 0.2% of its target's entries
   O bump right -> E bump left: 8 events in 6 recordings; 0.3% of its source's exits, 0.4% of its target's entries
   C -> E bump left: 8 events in 6 recordings; 0.2% of its source's exits, 0.4% of its target's entries
+  J zig zag -> C: 8 events in 7 recordings; 0.2% of its source's exits, 0.2% of its target's entries
   C -> K lead: 5 events in 2 recordings; 0.1% of its source's exits, 0.3% of its target's entries
   E bump left -> O bump right: 3 events in 2 recordings; 0.1% of its source's exits, 0.1% of its target's entries
   M bite / chase -> D glue: 2 events in 2 recordings; 0.0% of its source's exits, 0.1% of its target's entries

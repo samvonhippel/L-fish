@@ -43,9 +43,6 @@ arrows solid and rare arrows faint. In the reactive machines a node is (own last
 - `docs/L-star_and_the_L-fish_program.docx` : the write-up (what L* is, how we used it, the program, comparison with earlier stickleback models).
 - `ethograms_redone_2026-12.pdf` : the redone ethograms the behaviour names come from.
 
-## Longer memory and the rare-arrow report
+## Rare-arrow report
 
-`./run.sh` also writes, for female, male and combined: `automaton_<name>_past2.*` and `_past3.*` (full machines whose next behaviour depends on the
-last two / three behaviours; `lfish/orders.py`, same L* and same noise rule, states labelled by the last keystrokes; pictures only up to 160 states,
-the larger ones are .dot/.txt/.json), and `rare_report.{txt,json}` (events, recordings and shares of every rare arrow, `lfish/rare.py`).
-`PYTHONPATH=. python calibration/memory_study.py` scores 1, 2 and 3 past behaviours on held-out trials (two is best for female and combined; the male gains little beyond two).
+`./run.sh` also writes `rare_report.{txt,json}` (events, recordings and shares of every rare arrow, `lfish/rare.py`).

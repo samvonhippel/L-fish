@@ -79,15 +79,3 @@ def test_common_machine_keeps_the_only_way_into_a_rare_behaviour():
     traces = [_solo(n, seq) for n in range(5)]
     assert ("M:k35", "M:k30") in arrows_of(learn_machine(traces, DEFAULT_COMMON)[0])
 
-
-def test_longer_memory_machine_tells_apart_what_one_past_behaviour_cannot():
-    """a,b,c and x,b,d: after b alone both c and d are possible (one past behaviour), but after 'a b' only c and
-    after 'x b' only d (two past behaviours).  The unfolded machine must stay lossless."""
-    from lfish.orders import learn_past
-    tr = [_solo(n, ["M:k30", "M:k31", "M:k32"]) for n in range(2)] + [_solo(n + 2, ["M:k35", "M:k31", "M:k36"]) for n in range(2)]
-    m1, m2 = learn_past(tr, 1), learn_past(tr, 2)
-    assert m1["unfold_lossless"] and m2["unfold_lossless"]
-    a, b, c, x, d = "M:k30", "M:k31", "M:k32", "M:k35", "M:k36"
-    assert m1["dfa"].run([a, b, d]) is not None            # one past behaviour: b -> d is allowed after a b
-    assert m2["dfa"].run([a, b, c]) is not None and m2["dfa"].run([x, b, d]) is not None
-    assert m2["dfa"].run([a, b, d]) is None and m2["dfa"].run([x, b, c]) is None
