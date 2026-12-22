@@ -30,15 +30,21 @@ from .lstar import LStar
 from .teachers import WindowTeacher
 from .traces import Trace, alphabet_of
 
-# DOS AT keyboard scan code (the number in the .CPR file) -> letter printed on that key
-# (same table as visualize_cpr.py).  Unknown codes fall back to the number.
-KEY_LETTERS = {17: "W", 18: "E", 21: "Y", 22: "U", 23: "I", 30: "A", 31: "S", 32: "D", 35: "H",
-               36: "J", 43: "\\", 44: "Z", 45: "X", 46: "C", 50: "M"}
+# CPR event number -> the letter printed on the key the observer pressed, as used in the redone
+# ethograms (ethograms_all.pdf, Dec 2026).  The event number is the DOS AT scan code MINUS ONE
+# (e.g. event 17 is the E key, not W): checked against session 1 (F1T164.CPR), whose event counts
+# 4/17/12/1/9 match the ethogram's E/R/U/I/O bouts.  Unknown numbers fall back to the number.
+KEY_LETTERS = {17: "E", 18: "R", 21: "U", 22: "I", 23: "O",
+               30: "S", 31: "D", 32: "F", 35: "J", 36: "K",
+               43: "Z", 44: "X", 45: "C", 46: "V", 50: "M"}
 
-# Behaviour names KNOWN so far, by keyboard letter.  Source: the old ethogram sheet in the repo
-# (ethograms_all.pdf); the redone ethograms are not in yet.  Letters missing here are still unknown
-# and keep showing only the letter.  Edit this table when the new list is complete, then re-run.
-BEHAVIOUR_NAMES = {"D": "glue", "X": "place", "S": "bore", "M": "chase", "J": "zig zag", "I": "flee", "U": "head up right"}
+# Behaviour names from the redone ethograms, by key letter.  Z and C are still "???" there, so
+# they keep only their letter.  M is the ",/M" key, labelled "BITE / CHASE" in the ethograms.
+# Female keys: E R U I O.  Male keys: S D F J K Z X C V M.  (Male event 22 = I = flee is a rare
+# stray in the male files and is dropped by the noise rule.)
+BEHAVIOUR_NAMES = {"E": "bump left", "R": "head up left", "U": "head up right", "I": "flee", "O": "bump right",
+                   "S": "bore", "D": "glue", "F": "fan", "J": "zig zag", "K": "lead",
+                   "X": "place", "V": "creep", "M": "bite / chase"}
 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 # Noise rule (see teachers.py): an arrow a->b is real iff it occurs in >= min_support different

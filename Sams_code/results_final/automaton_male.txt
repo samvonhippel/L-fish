@@ -1,11 +1,11 @@
 male: 11 states (one per keystroke); every state is initial
-  after A (M:k30): A, S, D, H, \, X, C, M
-  after S (M:k31): A, S, D, H, \, X, C, M
-  after D (M:k32): A, S, D, H, \, X, C, M
-  after H (M:k35): A, D, H, J, \, X, M
-  after J (M:k36): A, D, H, J, C, M
-  after \ (M:k43): U, A, S, D, H, \, X, M
-  after Z (M:k44): A, S, D, \, X
-  after X (M:k45): A, S, D, H, \, Z, X, M
-  after C (M:k46): A, H
-  after M (M:k50): A, D, H, J, \, X, M
+  after S (M:k30): S, D, F, J, Z, C, V, M
+  after D (M:k31): S, D, F, J, Z, C, V, M
+  after F (M:k32): S, D, F, J, Z, C, V, M
+  after J (M:k35): S, F, J, K, Z, C, M
+  after K (M:k36): S, F, J, K, V, M
+  after Z (M:k43): I, S, D, F, J, Z, C, M
+  after X (M:k44): S, D, F, Z, C
+  after C (M:k45): S, D, F, J, Z, X, C, M
+  after V (M:k46): S, J
+  after M (M:k50): S, F, J, K, Z, C, M
