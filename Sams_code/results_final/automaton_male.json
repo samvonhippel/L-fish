@@ -32,309 +32,376 @@
  },
  "transitions": [
   [
+   "M:k22",
+   "M:k32",
+   "M:k32",
+   "common"
+  ],
+  [
    "M:k30",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "common"
   ],
   [
    "M:k30",
    "M:k31",
-   "M:k31"
+   "M:k31",
+   "common"
   ],
   [
    "M:k30",
    "M:k32",
-   "M:k32"
+   "M:k32",
+   "common"
   ],
   [
    "M:k30",
    "M:k35",
-   "M:k35"
+   "M:k35",
+   "common"
   ],
   [
    "M:k30",
    "M:k43",
-   "M:k43"
+   "M:k43",
+   "common"
   ],
   [
    "M:k30",
    "M:k45",
-   "M:k45"
+   "M:k45",
+   "common"
   ],
   [
    "M:k30",
    "M:k46",
-   "M:k46"
+   "M:k46",
+   "common"
   ],
   [
    "M:k30",
    "M:k50",
-   "M:k50"
+   "M:k50",
+   "rare"
   ],
   [
    "M:k31",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "common"
   ],
   [
    "M:k31",
    "M:k31",
-   "M:k31"
+   "M:k31",
+   "rare"
   ],
   [
    "M:k31",
    "M:k32",
-   "M:k32"
+   "M:k32",
+   "rare"
   ],
   [
    "M:k31",
    "M:k35",
-   "M:k35"
+   "M:k35",
+   "common"
   ],
   [
    "M:k31",
    "M:k43",
-   "M:k43"
+   "M:k43",
+   "common"
   ],
   [
    "M:k31",
    "M:k45",
-   "M:k45"
+   "M:k45",
+   "common"
   ],
   [
    "M:k31",
    "M:k46",
-   "M:k46"
+   "M:k46",
+   "common"
   ],
   [
    "M:k31",
    "M:k50",
-   "M:k50"
+   "M:k50",
+   "rare"
   ],
   [
    "M:k32",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "common"
   ],
   [
    "M:k32",
    "M:k31",
-   "M:k31"
+   "M:k31",
+   "common"
   ],
   [
    "M:k32",
    "M:k32",
-   "M:k32"
+   "M:k32",
+   "common"
   ],
   [
    "M:k32",
    "M:k35",
-   "M:k35"
+   "M:k35",
+   "common"
   ],
   [
    "M:k32",
    "M:k43",
-   "M:k43"
+   "M:k43",
+   "common"
   ],
   [
    "M:k32",
    "M:k45",
-   "M:k45"
+   "M:k45",
+   "common"
   ],
   [
    "M:k32",
    "M:k46",
-   "M:k46"
+   "M:k46",
+   "common"
   ],
   [
    "M:k32",
    "M:k50",
-   "M:k50"
+   "M:k50",
+   "rare"
   ],
   [
    "M:k35",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "rare"
   ],
   [
    "M:k35",
    "M:k32",
-   "M:k32"
+   "M:k32",
+   "rare"
   ],
   [
    "M:k35",
    "M:k35",
-   "M:k35"
+   "M:k35",
+   "common"
   ],
   [
    "M:k35",
    "M:k36",
-   "M:k36"
+   "M:k36",
+   "common"
   ],
   [
    "M:k35",
    "M:k50",
-   "M:k50"
+   "M:k50",
+   "common"
   ],
   [
    "M:k36",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "common"
   ],
   [
    "M:k36",
    "M:k32",
-   "M:k32"
+   "M:k32",
+   "common"
   ],
   [
    "M:k36",
    "M:k35",
-   "M:k35"
+   "M:k35",
+   "common"
   ],
   [
    "M:k36",
    "M:k36",
-   "M:k36"
+   "M:k36",
+   "common"
   ],
   [
    "M:k36",
    "M:k46",
-   "M:k46"
+   "M:k46",
+   "common"
   ],
   [
    "M:k43",
    "M:k22",
-   "M:k22"
+   "M:k22",
+   "common"
   ],
   [
    "M:k43",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "common"
   ],
   [
    "M:k43",
    "M:k31",
-   "M:k31"
+   "M:k31",
+   "common"
   ],
   [
    "M:k43",
    "M:k32",
-   "M:k32"
+   "M:k32",
+   "common"
   ],
   [
    "M:k43",
    "M:k35",
-   "M:k35"
+   "M:k35",
+   "rare"
   ],
   [
    "M:k43",
    "M:k43",
-   "M:k43"
+   "M:k43",
+   "common"
   ],
   [
    "M:k43",
    "M:k45",
-   "M:k45"
+   "M:k45",
+   "common"
   ],
   [
    "M:k44",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "common"
   ],
   [
    "M:k44",
    "M:k31",
-   "M:k31"
+   "M:k31",
+   "common"
   ],
   [
    "M:k44",
    "M:k32",
-   "M:k32"
+   "M:k32",
+   "rare"
   ],
   [
    "M:k44",
    "M:k43",
-   "M:k43"
+   "M:k43",
+   "rare"
   ],
   [
    "M:k44",
    "M:k45",
-   "M:k45"
+   "M:k45",
+   "common"
   ],
   [
    "M:k45",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "common"
   ],
   [
    "M:k45",
    "M:k31",
-   "M:k31"
+   "M:k31",
+   "rare"
   ],
   [
    "M:k45",
    "M:k32",
-   "M:k32"
+   "M:k32",
+   "rare"
   ],
   [
    "M:k45",
    "M:k43",
-   "M:k43"
+   "M:k43",
+   "common"
   ],
   [
    "M:k45",
    "M:k44",
-   "M:k44"
+   "M:k44",
+   "common"
   ],
   [
    "M:k45",
    "M:k45",
-   "M:k45"
+   "M:k45",
+   "common"
   ],
   [
    "M:k46",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "common"
   ],
   [
    "M:k46",
    "M:k35",
-   "M:k35"
+   "M:k35",
+   "common"
   ],
   [
    "M:k50",
    "M:k30",
-   "M:k30"
+   "M:k30",
+   "rare"
   ],
   [
    "M:k50",
    "M:k32",
-   "M:k32"
+   "M:k32",
+   "rare"
   ],
   [
    "M:k50",
    "M:k35",
-   "M:k35"
+   "M:k35",
+   "common"
   ],
   [
    "M:k50",
    "M:k36",
-   "M:k36"
+   "M:k36",
+   "common"
   ],
   [
    "M:k50",
    "M:k43",
-   "M:k43"
+   "M:k43",
+   "rare"
   ],
   [
    "M:k50",
    "M:k45",
-   "M:k45"
+   "M:k45",
+   "rare"
   ],
   [
    "M:k50",
    "M:k50",
-   "M:k50"
+   "M:k50",
+   "common"
   ]
  ]
 }

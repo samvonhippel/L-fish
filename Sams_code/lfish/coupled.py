@@ -38,7 +38,7 @@ from .traces import Trace
 
 NONE = None          # "nothing yet"
 IDLE = "~"           # partner is doing nothing right now (mode "ongoing")
-DEFAULT_IO = dict(min_support=2, min_prob=0.05, rescue_recordings=10, rescue_min_share=0.01)   # rescue: see learn_triples
+DEFAULT_IO = dict(min_support=2, min_prob=0.05, rescue_recordings=10, rescue_min_share=0.01, either_node=True)   # rescue: see learn_triples
 # Which partner signal each animal reads (chosen by an earlier comparison of the options): the female reacts to the male's latest
 # behaviour, the male to the female's behaviour still IN PROGRESS (or "idle").
 DEFAULT_MODES = {"F": "latest", "M": "ongoing"}
@@ -74,7 +74,7 @@ def io_events(trace: Trace, role: str, mode: str = "latest"):
 
 
 def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob: float, mode: str = "latest",
-                  rescue_recordings: int = 0, rescue_min_share: float = 0.0) -> Set[tuple]:
+                  rescue_recordings: int = 0, rescue_min_share: float = 0.0, either_node: bool = False) -> Set[tuple]:
     """The noise rule on (own_last a, partner_last i, next b) triples.
     An arrow is kept if it occurs in >= min_support recordings AND carries >= min_prob of the arrivals
     at (partner input i, next b); RESCUE: an arrow seen in >= rescue_recordings recordings is kept even
@@ -90,7 +90,7 @@ def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob
     for (a, i, b), n in c.items():
         if len(sup[(a, i, b)]) < min_support:
             continue
-        if a is NONE or n / arr[(i, b)] >= min_prob or (rescue_recordings and len(sup[(a, i, b)]) >= rescue_recordings and not (n / arr[(i, b)] < rescue_min_share and n / src[(a, i)] < rescue_min_share)):    # a is NONE: first event, any state may start
+        if a is NONE or n / arr[(i, b)] >= min_prob or (either_node and n / src[(a, i)] >= min_prob) or (rescue_recordings and len(sup[(a, i, b)]) >= rescue_recordings and not (n / arr[(i, b)] < rescue_min_share and n / src[(a, i)] < rescue_min_share)):    # a is NONE: first event, any state may start
             allowed.add((a, i, b))
     return allowed
 
@@ -204,7 +204,7 @@ class IOMachine:
 # state per keystroke.  Two self-checks are stored: L* agrees with a direct construction, and the
 # unfold step lost nothing.
 def learn_io_machine(traces: Sequence[Trace], role: str, params: dict = DEFAULT_IO, seed: int = 0, mode: str = "latest") -> IOMachine:
-    triples = learn_triples(traces, role, params["min_support"], params["min_prob"], mode, params.get("rescue_recordings", 0), params.get("rescue_min_share", 0.0))
+    triples = learn_triples(traces, role, params["min_support"], params["min_prob"], mode, params.get("rescue_recordings", 0), params.get("rescue_min_share", 0.0), params.get("either_node", False))
     return machine_from_triples(triples, role, seed, mode)
 
 
@@ -276,12 +276,12 @@ def _letter(sym: str) -> str:
     return "idle" if sym == IDLE else key_letter(sym)
 
 
-def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence[str] = (), probs=None) -> str:
+def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence[str] = (), probs=None, rare: set = frozenset()) -> str:
     """One node per own keystroke (colour = animal); an arrow a -> b is labelled with the partner
     letters that ENABLE it ('*' if nearly any partner behaviour does).  `probs` {(a, b): P(b | a)} sets
     the line width and adds the percentage to the label.  `accept` = key letters
     drawn as accepting (double circle), e.g. the mating behaviour once it is known."""
-    from .machines import FEMALE_COLOR, MALE_COLOR
+    from .machines import FEMALE_COLOR, MALE_COLOR, RARE_COLOR
     col = FEMALE_COLOR if machine.role == "F" else MALE_COLOR
     pc = MALE_COLOR if machine.role == "F" else FEMALE_COLOR
     name = "female" if machine.role == "F" else "male"
@@ -289,7 +289,7 @@ def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence
     nodes = sorted({a for a, _ in edges} | {b for _, b in edges})
     esc = lambda l: l.replace("\\", "\\\\")
     L = ["digraph G {", "rankdir=LR; labelloc=t; fontname=Helvetica;",
-         f'label="{name} reacting: arrow label = partner\'s {"behaviour in progress (idle = none)" if machine.mode == "ongoing" else "latest behaviour"} that enables the arrow";',
+         f'label="{name} reacting: arrow label = partner\'s {"behaviour in progress (idle = none)" if machine.mode == "ongoing" else "latest behaviour"} that enables the arrow{"  (purple arrows: real but rare)" if rare else ""}";',
          'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=1.15,height=1.15,fixedsize=true,margin=0,fontsize=10];',
          'edge [fontname=Helvetica,fontsize=9];']
     for n in nodes:
@@ -303,7 +303,8 @@ def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence
             pr = probs[(a, b)]
             L.append(f'"{a}" -> "{b}" [color="{col}88", fontcolor="{pc}", label="{lab}  {100 * pr:.0f}%", penwidth={0.5 + 6 * pr:.2f}];')
         else:
-            L.append(f'"{a}" -> "{b}" [color="{col}88", fontcolor="{pc}", label="{lab}"];')
+            ec = RARE_COLOR if (a, b) in rare else col + "88"
+            L.append(f'"{a}" -> "{b}" [color="{ec}", fontcolor="{pc}", label="{lab}"];')
     L.append("}")
     return "\n".join(L)
 
@@ -327,29 +328,34 @@ def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] =
     alph = {"F": sorted({s for t in joint for s in t.symbols if s[0] == "F"}),
             "M": sorted({s for t in joint for s in t.symbols if s[0] == "M"})}
     info = {}
-    for mach in (f, m):
+    common_params = {**params, "rescue_recordings": 0, "rescue_min_share": 0.0}
+    for mach, cmach in ((f, learn_io_machine(joint, "F", common_params, mode=modes["F"])),
+                        (m, learn_io_machine(joint, "M", common_params, mode=modes["M"]))):
         name = "female" if mach.role == "F" else "male"
-        base = os.path.join(out_dir, f"automaton_{name}_reactive")
         partner = alph["M" if mach.role == "F" else "F"]
-        # probabilities (weighted.py): P(next | own last, partner input) per arrow, and the partner-free
-        # marginal P(next | own last) used for the picture's line widths
-        w = WeightedIO(joint, mach.role, mach.triples, alph[mach.role], mach.mode)
-        pr = w.arrow_probs()
-        marg, tot = Counter(), Counter()
-        for (a, i, b), c in w.cnt.items():
-            marg[(a, b)] += c; tot[a] += c
-        marg = {k: v / tot[k[0]] for k, v in marg.items()}
-        open(base + ".dot", "w").write(io_dot(mach, partner, accept))
-        rows = [[a if a is not NONE else None, i if i is not NONE else None, b, round(pr.get((a, i, b), 0.0), 4)]
-                for a, i, b in sorted(mach.triples, key=str)]
-        json.dump({"role": mach.role, "triples [own_last, partner_input, next, P(next | own_last, partner_input)]": rows}, open(base + ".json", "w"), indent=1)
-        txt = [f"{name} reacting ({mach.mode} partner input): {len(mach.edges())} own-behaviour arrows, {len(mach.triples)} (own, partner, next) triples"]
-        for (a, b), ins in sorted(mach.edges().items()):
-            txt.append(f"  {_letter(a)} -> {_letter(b)}  P={marg.get((a, b), 0):.2f}  when partner's input is: " + ",".join(sorted(_letter(i) for i in ins if i is not NONE)))
-        open(base + ".txt", "w").write("\n".join(txt))
-        if shutil.which("dot"):
-            subprocess.run(["dot", "-Tpng", "-Gdpi=110", base + ".dot", "-o", base + ".png"], check=False)
-        info[name] = {**mach.checks, "triples": len(mach.triples), "arrows": len(mach.edges())}
+        rare = set(mach.edges()) - set(cmach.edges())        # real arrows that are not in the common machine
+        for tag, mm, rr in (("", mach, rare), ("_common", cmach, set())):
+            base = os.path.join(out_dir, f"automaton_{name}_reactive{tag}")
+            # probabilities (weighted.py): P(next | own last, partner input) per arrow
+            w = WeightedIO(joint, mm.role, mm.triples, alph[mm.role], mm.mode)
+            pr = w.arrow_probs()
+            marg, tot = Counter(), Counter()
+            for (a, i, b), c in w.cnt.items():
+                marg[(a, b)] += c; tot[a] += c
+            marg = {k: v / tot[k[0]] for k, v in marg.items()}
+            open(base + ".dot", "w").write(io_dot(mm, partner, accept, rare=rr))
+            rows = [[a if a is not NONE else None, i if i is not NONE else None, b, round(pr.get((a, i, b), 0.0), 4)]
+                    for a, i, b in sorted(mm.triples, key=str)]
+            json.dump({"role": mm.role, "rare_arrows": sorted([a, b] for a, b in rr),
+                       "triples [own_last, partner_input, next, P(next | own_last, partner_input)]": rows}, open(base + ".json", "w"), indent=1)
+            txt = [f"{name} reacting{' (common arrows only)' if tag else ''} ({mm.mode} partner input): {len(mm.edges())} own-behaviour arrows, {len(mm.triples)} (own, partner, next) triples"]
+            for (a, b), ins in sorted(mm.edges().items()):
+                txt.append(f"  {_letter(a)} -> {_letter(b)}  P={marg.get((a, b), 0):.2f}{'  [rare]' if (a, b) in rr else ''}  when partner's input is: " + ",".join(sorted(_letter(i) for i in ins if i is not NONE)))
+            open(base + ".txt", "w").write("\n".join(txt))
+            if shutil.which("dot"):
+                subprocess.run(["dot", "-Tpng", "-Gdpi=110", base + ".dot", "-o", base + ".png"], check=False)
+        info[name] = {**mach.checks, "triples": len(mach.triples), "arrows": len(mach.edges()),
+                      "common_arrows": len(cmach.edges()), "rare_arrows": len(rare)}
     open(os.path.join(out_dir, "composition.txt"), "w").write(
         "Asynchronous input-coupled composition of automaton_female_reactive and automaton_male_reactive.\n"
         "Global state = (female's last behaviour, male's last behaviour). One animal acts per step; its step is\n"

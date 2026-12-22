@@ -47,13 +47,21 @@ BEHAVIOUR_NAMES = {"E": "bump left", "R": "head up left", "U": "head up right", 
                    "X": "place", "V": "creep", "M": "bite / chase"}
 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
+# Arrows that are real but RARE are drawn in this colour in the full machines (see build_three).
+RARE_COLOR = "#7b3fa0"
 # Noise rule (see teachers.py): an arrow a->b is real iff it occurs in >= min_support different
 # recordings AND it carries >= min_prob (5%) of all the traffic ARRIVING at b (share="to":
 # count(a,b) / count(arrivals at b), whatever the source).  Because the yardstick is the target's
 # own traffic, every behaviour that is reached in some consistent way keeps a state (no key is
 # declared invalid), a stray route into a busy state is cut, and a rare behaviour is not penalised
 # for being rare.  Alternatives (share="from", method="binom") remain selectable; see noise_study.py.
-DEFAULT = dict(window=2, min_support=2, min_prob=0.05, method="ratio", share="to", rare_enrich=0.0, rescue_recordings=10, rescue_min_share=0.01)
+DEFAULT = dict(window=2, min_support=2, min_prob=0.05, method="ratio", share="to", rare_enrich=0.0, rescue_recordings=10, rescue_min_share=0.01, either_node=True)
+
+# The COMMON machine uses the same rule without the rescue: an arrow must carry >= 5% of the arrivals at
+# its target node OR >= 5% of the departures from its source node.  The FULL machine adds the rescued arrows (recurring in >= 10 recordings, not under 1% of
+# both node shares).  A rare arrow is a full-machine arrow that is not in the common machine, so rarity is
+# judged against the node's own traffic, never against the total number of transitions.
+DEFAULT_COMMON = dict(DEFAULT, rescue_recordings=0, rescue_min_share=0.0)
 
 
 def project(traces: Sequence[Trace], role: str) -> List[Trace]:
@@ -130,14 +138,21 @@ def window_reference(teacher: WindowTeacher) -> DFA:
     return DFA(teacher.alphabet, 0, delta, None, len(ids))
 
 
+def arrows_of(dfa: DFA) -> set:
+    """The (source keystroke, next keystroke) arrows of an unfolded machine (start state excluded)."""
+    sym_of = {r: a for (q, a), r in dfa.delta.items()}
+    return {(sym_of[q], a) for (q, a) in dfa.delta if q != 0}
+
+
 def build_three(traces: Sequence[Trace], params: dict = DEFAULT) -> Dict[str, dict]:
     """The three machines: combined (both animals interleaved), female only, male only.
     Female/male-only machines are learned from each animal's keystrokes alone (`project`)."""
     out = {}
     for name, tr in (("combined", list(traces)), ("female", project(traces, "F")), ("male", project(traces, "M"))):
         machine, result, teacher, learner = learn_machine(tr, params)
+        common = learn_machine(tr, {**params, "rescue_recordings": 0, "rescue_min_share": 0.0})[0]
         ref = window_reference(teacher)
-        out[name] = {"dfa": machine, "teacher": teacher, "n_traces": len(tr), "n_events": sum(len(t) for t in tr),
+        out[name] = {"dfa": machine, "common_dfa": common, "rare": arrows_of(machine) - arrows_of(common), "teacher": teacher, "n_traces": len(tr), "n_events": sum(len(t) for t in tr),
                      "lstar_states": result.trimmed().minimized().n_states,
                      "membership_queries": learner.n_membership, "equivalence_queries": learner.n_equivalence,
                      # safety checks: unfolding changed nothing, and L* matches the direct construction
@@ -171,7 +186,7 @@ def _color(sym: str) -> str:
     return FEMALE_COLOR if sym[0] == "F" else MALE_COLOR
 
 
-def to_dot(dfa: DFA, title: str = "") -> str:
+def to_dot(dfa: DFA, title: str = "", rare: set = frozenset()) -> str:
     """One node per keystroke, labelled with the key number, coloured by animal.
     Edges take the colour of the keystroke they consume."""
     used = {q for (q, a) in dfa.delta if q != 0} | {r for r in dfa.delta.values()}
@@ -185,7 +200,7 @@ def to_dot(dfa: DFA, title: str = "") -> str:
     for (q, a), r in sorted(dfa.delta.items()):
         if q == 0:
             continue
-        L.append(f'q{q} -> q{r} [color="{_color(a)}88"];')
+        L.append(f'q{q} -> q{r} [color="{RARE_COLOR if (sym_of[q], a) in rare else _color(a) + "88"}"];')
     L.append('}')
     return "\n".join(L)
 
@@ -193,20 +208,32 @@ def to_dot(dfa: DFA, title: str = "") -> str:
 # Write one machine as .dot (graph), .png (rendered if graphviz exists), .txt (human-readable
 # transition list) and .json (machine-readable).  Rerunning overwrites, so outputs never go stale.
 def write_machine(name: str, m: dict, out_dir: str) -> None:
+    """Writes the FULL machine as automaton_<name>.* (rare arrows purple) and the COMMON machine as
+    automaton_<name>_common.* (no rare arrows)."""
+    _write_one(name, m["dfa"], out_dir, m.get("rare", set()))
+    if "common_dfa" in m:
+        _write_one(name + "_common", m["common_dfa"], out_dir, set())
+
+
+def _write_one(name: str, dfa, out_dir: str, rare: set) -> None:
     import os
-    dfa = m["dfa"]
     base = os.path.join(out_dir, f"automaton_{name}")
-    open(base + ".dot", "w").write(to_dot(dfa, f"{name}: one state per keystroke ({dfa.n_states - 1} states)"))
+    note = "  (purple arrows: real but rare)" if rare else ""
+    open(base + ".dot", "w").write(to_dot(dfa, f"{name}: one state per keystroke ({dfa.n_states - 1} states){note}", rare))
     names = {0: "start"}
     for (q, a), r in dfa.delta.items():
         names[r] = a
     lines = [f"{name}: {dfa.n_states - 1} states (one per keystroke); every state is initial"]
     for q in sorted(set(q for q, _ in dfa.delta) - {0}):
-        lines.append(f"  after {key_letter(names[q])} ({names[q]}): " + ", ".join(key_letter(a) for (s, a) in sorted(dfa.delta) if s == q))
+        lines.append(f"  after {key_letter(names[q])} ({names[q]}): " + ", ".join(
+            key_letter(a) + ("*" if (names[q], a) in rare else "") for (s, a) in sorted(dfa.delta) if s == q))
+    if rare:
+        lines.append("  * = real but rare arrow (not in the common machine)")
     open(base + ".txt", "w").write("\n".join(lines))
     json.dump({"states": {str(k): v for k, v in names.items()},
                "key_letters": {str(k): v for k, v in KEY_LETTERS.items()},
-               "transitions": [[names[q], a, names[r]] for (q, a), r in sorted(dfa.delta.items()) if q != 0]},
+               "transitions": [[names[q], a, names[r], "rare" if (names[q], a) in rare else "common"]
+                               for (q, a), r in sorted(dfa.delta.items()) if q != 0]},
               open(base + ".json", "w"), indent=1)
     if shutil.which("dot"):
         subprocess.run(["dot", "-Tpng", "-Gdpi=110", base + ".dot", "-o", base + ".png"], check=False)

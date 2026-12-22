@@ -54,3 +54,11 @@ def test_async_product_is_independent_interleaving():
     for w in (["F:k1", "M:k3", "F:k2", "M:k4"], ["M:k3", "M:k4", "F:k1", "F:k2"], ["F:k1", "F:k2", "M:k3", "M:k4"]):
         assert explained_fraction(prod, w, any_start=False) == 1.0
     assert explained_fraction(prod, ["F:k2", "F:k1"], any_start=False) < 1.0
+
+
+def test_common_machine_settings_differ_from_full_only_in_the_rescue():
+    """Common = the 5% rule alone; full = the same rule plus the rescue and its 1% floor."""
+    from lfish.machines import DEFAULT, DEFAULT_COMMON
+    assert DEFAULT_COMMON["rescue_recordings"] == 0 and DEFAULT["rescue_recordings"] > 0
+    same = [k for k in DEFAULT if k not in ("rescue_recordings", "rescue_min_share")]
+    assert all(DEFAULT[k] == DEFAULT_COMMON[k] for k in same)

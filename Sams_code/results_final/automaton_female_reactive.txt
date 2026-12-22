@@ -1,18 +1,19 @@
-female reacting (latest partner input): 17 own-behaviour arrows, 127 (own, partner, next) triples
+female reacting (latest partner input): 18 own-behaviour arrows, 130 (own, partner, next) triples
   E -> E  P=0.42  when partner's input is: C,D,F,J,K,M,S,V,Z
   E -> R  P=0.40  when partner's input is: C,D,F,J,K,M,S,V,Z
-  E -> U  P=0.16  when partner's input is: C,D,F,J,K,M,S
-  E -> O  P=0.01  when partner's input is: M
+  E -> U  P=0.17  when partner's input is: C,D,F,J,K,M,S,Z
+  E -> O  P=0.01  [rare]  when partner's input is: M
   R -> E  P=0.37  when partner's input is: C,D,F,J,K,M,S,V,Z
   R -> R  P=0.37  when partner's input is: C,D,F,J,K,M,S,V,Z
-  R -> U  P=0.24  when partner's input is: C,D,F,J,K,M,S,V,Z
-  R -> O  P=0.02  when partner's input is: M
+  R -> U  P=0.23  when partner's input is: C,D,F,J,K,M,S,V,Z
+  R -> O  P=0.02  when partner's input is: C,M
   U -> E  P=0.03  when partner's input is: C,J,M,S
   U -> R  P=0.23  when partner's input is: C,D,F,J,K,M,S,V,Z
   U -> U  P=0.32  when partner's input is: C,D,F,J,K,M,S,V,Z
   U -> I  P=0.00  when partner's input is: J,M
   U -> O  P=0.42  when partner's input is: C,D,F,J,K,M,S,V,Z
-  O -> E  P=0.01  when partner's input is: M
+  I -> O  P=1.00  when partner's input is: J
+  O -> E  P=0.01  [rare]  when partner's input is: M
   O -> R  P=0.10  when partner's input is: F,J,K,M,S,V,Z
   O -> U  P=0.46  when partner's input is: C,D,F,J,K,M,S,V,Z
   O -> O  P=0.42  when partner's input is: C,D,F,J,K,M,S,V,Z

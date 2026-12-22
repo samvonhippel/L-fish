@@ -58,6 +58,7 @@ class WindowTeacher:
     min_support  a window must occur in >= this many different recordings   (evidence)
     rare_enrich  protects rare behaviours from min_prob: the bar for a window ending in
                  behaviour b is min(min_prob, rare_enrich * base_rate(b)); 0 disables
+    either_node  a window is also real if it carries >= min_prob of the departures from its SOURCE node (not only of the arrivals at its target), so the main exits of a rare behaviour are kept
     rescue_min_share  the rescue does not apply to an arrow under this share of BOTH arrivals at its target and departures from its source (default off; 1% in use)
     rescue_recordings  RESCUE: a window seen in >= this many different recordings is kept even
                  if its share is below min_prob (many independent recordings = real habit, not an
@@ -68,7 +69,7 @@ class WindowTeacher:
     """
 
     def __init__(self, traces: Sequence[Trace], alphabet: Sequence[str], window: int = 3,
-                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, method: str = "ratio", share: str = "from", min_lift: float = 0.0, rescue_recordings: int = 0, rescue_min_share: float = 0.0,
+                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, method: str = "ratio", share: str = "from", min_lift: float = 0.0, rescue_recordings: int = 0, rescue_min_share: float = 0.0, either_node: bool = False,
                  eps: float = 0.3, alpha: float = 0.01, n_walks: int = 600,
                  walk_len: Optional[int] = None, seed: int = 0):
         if window < 1:
@@ -143,6 +144,8 @@ class WindowTeacher:
                 ok = ctx > 0 and c / ctx >= min_prob and _binom_sf(c, ctx, q0) < alpha / n_tests
             else:
                 ok = bool(ctx) and c / ctx >= thr
+                if not ok and either_node and window > 1 and occ[g[:-1]]:
+                    ok = c / occ[g[:-1]] >= min_prob      # judged against its source node instead
             if ok and min_lift and total and window > 1:
                 # ASSOCIATION test: noise drops events after sources in proportion to how common
                 # each source is, so a noise arrow carries about the SOURCE's overall share of the
