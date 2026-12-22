@@ -48,7 +48,7 @@ BEHAVIOUR_NAMES = {"E": "bump left", "R": "head up left", "U": "head up right", 
 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 # Noise rule (see teachers.py): an arrow a->b is real iff it occurs in >= min_support different
-# recordings AND it carries >= min_prob (8%) of all the traffic ARRIVING at b (share="to":
+# recordings AND it carries >= min_prob (5%) of all the traffic ARRIVING at b (share="to":
 # count(a,b) / count(arrivals at b), whatever the source).  Because the yardstick is the target's
 # own traffic, every behaviour that is reached in some consistent way keeps a state (no key is
 # declared invalid), a stray route into a busy state is cut, and a rare behaviour is not penalised
