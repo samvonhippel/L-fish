@@ -12,7 +12,7 @@ in nats per event, with P from the kept arrows' training counts and 2% of the pr
 uniformly (so an arrow wrongly removed costs log(1/0.02), not infinity).
 
 Part 1  share cutoff x minimum number of independent recordings.
-Part 2  the per-node COVERAGE rule used for the common machines.
+Part 2  the either-end COVERAGE rule used for the common machines (source exits or target entries).
 Part 3  an order-2 Markov reference (last two behaviours).
 """
 import math, os, random
@@ -52,20 +52,25 @@ def share_keep(T, theta, r):
 
 
 def cover_keep(T, cov, r):
+    """COMMON arrows: an arrow is kept if it is among the commonest exits of its source (until they cover
+    `cov` of its departures) OR among the commonest entries of its target (until they cover `cov` of its arrivals)."""
     c, rec = counts(T)
-    by = defaultdict(list)
-    for (a, b), n in c.items():
-        if rec[(a, b)] >= r:
-            by[a].append((n, b))
-    keep = {}
-    for a, lst in by.items():
-        lst.sort(key=lambda x: (-x[0], x[1]))
-        tot = sum(n for n, _ in lst); cum = 0
-        for n, b in lst:
-            if cum / tot >= cov:
-                break
-            keep[(a, b)] = n; cum += n
-    return keep
+    ok = {k: n for k, n in c.items() if rec[k] >= r}
+
+    def top(groupkey):
+        by = defaultdict(list)
+        for k, n in ok.items():
+            by[groupkey(k)].append((n, k))
+        kept = set()
+        for lst in by.values():
+            lst.sort(key=lambda x: (-x[0], x[1]))
+            tot = sum(n for n, _ in lst); cum = 0
+            for n, k in lst:
+                if cum / tot >= cov:
+                    break
+                kept.add(k); cum += n
+        return kept
+    return {k: ok[k] for k in top(lambda k: k[0]) | top(lambda k: k[1])}
 
 
 def score(T, keep, alph):
@@ -112,7 +117,7 @@ for role in "FM":
             m, n, _ = cv(T, lambda tr: share_keep(tr, th, r))
             row.append(f"{m:.4f}/{n:4.0f}")
         print(f"{th:>6.0%} " + " ".join(row))
-    print("Part 2: per-node coverage rule (minimum 2 recordings): coverage, nats/event, arrows, held-out transitions explained")
+    print("Part 2: either-end coverage rule (minimum 2 recordings): coverage, nats/event, arrows, held-out transitions explained")
     for cov in (.90, .95, .98, .99, .995, 1.0):
         m, n, h = cv(T, lambda tr: cover_keep(tr, cov, 2))
         print(f"  {cov:.3f}  {m:.4f}  {n:5.1f}  {h:.4f}")

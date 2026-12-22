@@ -1,27 +1,6 @@
 {
  "role": "M",
- "rare_arrows": [
-  [
-   "M:k30",
-   "M:k46"
-  ],
-  [
-   "M:k32",
-   "M:k43"
-  ],
-  [
-   "M:k36",
-   "M:k31"
-  ],
-  [
-   "M:k36",
-   "M:k45"
-  ],
-  [
-   "M:k50",
-   "M:k31"
-  ]
- ],
+ "rare_arrows": [],
  "triples [own_last, partner_input, next, P(next | own_last, partner_input)]": [
   [
    "M:k30",

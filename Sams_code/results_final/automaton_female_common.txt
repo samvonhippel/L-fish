@@ -1,6 +1,6 @@
 female_common: 5 states (one per keystroke); every state is initial
   after E (F:k17): E, R, U, O
   after R (F:k18): E, R, U, O
-  after U (F:k21): E, R, U, O
+  after U (F:k21): E, R, U, I, O
   after I (F:k22): O
   after O (F:k23): E, R, U, O

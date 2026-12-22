@@ -6,7 +6,7 @@ male reacting (ongoing partner input): 66 own-behaviour arrows, 229 (own, partne
   S -> K  P=0.00  when partner's input is: O
   S -> Z  P=0.01  when partner's input is: E,idle
   S -> C  P=0.00  when partner's input is: O,idle
-  S -> V  P=0.00  [rare]  when partner's input is: idle
+  S -> V  P=0.00  when partner's input is: idle
   S -> M  P=0.03  when partner's input is: E,O,R,U,idle
   D -> S  P=0.11  when partner's input is: E,R,idle
   D -> D  P=0.02  when partner's input is: idle
@@ -19,7 +19,7 @@ male reacting (ongoing partner input): 66 own-behaviour arrows, 229 (own, partne
   F -> F  P=0.08  when partner's input is: E,O,R,U,idle
   F -> J  P=0.40  when partner's input is: E,O,R,U,idle
   F -> K  P=0.00  when partner's input is: E,U,idle
-  F -> Z  P=0.00  [rare]  when partner's input is: E,idle
+  F -> Z  P=0.00  when partner's input is: E,idle
   F -> V  P=0.00  when partner's input is: E,U
   F -> M  P=0.06  when partner's input is: E,O,R,U,idle
   J -> S  P=0.02  when partner's input is: E,O,R,U,idle
@@ -30,11 +30,11 @@ male reacting (ongoing partner input): 66 own-behaviour arrows, 229 (own, partne
   J -> C  P=0.00  when partner's input is: O,R,U,idle
   J -> M  P=0.57  when partner's input is: E,O,R,U,idle
   K -> S  P=0.21  when partner's input is: E,O,R,U,idle
-  K -> D  P=0.00  [rare]  when partner's input is: idle
+  K -> D  P=0.00  when partner's input is: idle
   K -> F  P=0.20  when partner's input is: E,O,R,U,idle
   K -> J  P=0.51  when partner's input is: E,O,R,U,idle
   K -> K  P=0.07  when partner's input is: E,O,R,U,idle
-  K -> C  P=0.00  [rare]  when partner's input is: idle
+  K -> C  P=0.00  when partner's input is: idle
   K -> V  P=0.01  when partner's input is: O,U,idle
   K -> M  P=0.01  when partner's input is: E,O,idle
   Z -> S  P=0.20  when partner's input is: E,O,R,U,idle
@@ -58,7 +58,7 @@ male reacting (ongoing partner input): 66 own-behaviour arrows, 229 (own, partne
   V -> S  P=0.33  when partner's input is: idle
   V -> J  P=0.67  when partner's input is: E,idle
   M -> S  P=0.04  when partner's input is: E,O,R,U,idle
-  M -> D  P=0.00  [rare]  when partner's input is: idle
+  M -> D  P=0.00  when partner's input is: idle
   M -> F  P=0.03  when partner's input is: E,O,R,U,idle
   M -> J  P=0.20  when partner's input is: E,O,R,U,idle
   M -> K  P=0.14  when partner's input is: E,O,R,U,idle

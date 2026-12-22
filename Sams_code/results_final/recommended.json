@@ -49,8 +49,8 @@
       "states": 5,
       "triples": 139,
       "arrows": 18,
-      "common_arrows": 17,
-      "rare_arrows": 1
+      "common_arrows": 18,
+      "rare_arrows": 0
     },
     "male": {
       "lstar_states": 11,
@@ -60,8 +60,8 @@
       "states": 10,
       "triples": 229,
       "arrows": 66,
-      "common_arrows": 61,
-      "rare_arrows": 5
+      "common_arrows": 66,
+      "rare_arrows": 0
     }
   }
 }

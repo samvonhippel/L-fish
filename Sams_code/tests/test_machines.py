@@ -56,15 +56,25 @@ def test_async_product_is_independent_interleaving():
     assert explained_fraction(prod, ["F:k2", "F:k1"], any_start=False) < 1.0
 
 
-def test_common_machine_keeps_commonest_exits_per_node():
-    """Full = every arrow seen in >= 2 recordings.  Common = per source node, the commonest exits that
-    account for 99% of its departures: the 1-in-200 exit a->c is rare for node a, so it drops."""
+def _solo(n, syms):
+    return Trace(f"t{n}", f"g{n}", "solo", tuple(syms), tuple(float(i) for i in range(len(syms))), (), tuple(float(i) + .5 for i in range(len(syms))))
+
+
+def test_common_machine_drops_arrows_marginal_at_both_ends():
+    """Common = main route at EITHER end.  J->S is 1 in 200 of J's exits AND 1 in 201 of S's entries (D->S is the
+    main way into S), so it is rare; J->K is the main exit of J, so it is common."""
     from lfish.machines import DEFAULT, DEFAULT_COMMON, arrows_of, learn_machine
-    def trace(n):
-        syms = tuple(["M:k35", "M:k36"] * 200 + ["M:k35", "M:k30"])      # J->K 200 times, J->S once
-        return Trace(f"t{n}", f"g{n}", "solo", syms, tuple(float(i) for i in range(len(syms))), (), tuple(float(i) + .5 for i in range(len(syms))))
-    traces = [trace(n) for n in range(5)]
+    seq = ["M:k35", "M:k36"] * 200 + ["M:k35", "M:k30"] + ["M:k31", "M:k30"] * 200
+    traces = [_solo(n, seq) for n in range(5)]
     full = arrows_of(learn_machine(traces, DEFAULT)[0])
     common = arrows_of(learn_machine(traces, DEFAULT_COMMON)[0])
     assert ("M:k35", "M:k30") in full and ("M:k35", "M:k30") not in common
     assert common < full and ("M:k35", "M:k36") in common
+
+
+def test_common_machine_keeps_the_only_way_into_a_rare_behaviour():
+    """J->S is 1 in 200 of J's exits but ALL of S's entries, so it is a main route at S's end and stays common."""
+    from lfish.machines import DEFAULT_COMMON, arrows_of, learn_machine
+    seq = ["M:k35", "M:k36"] * 200 + ["M:k35", "M:k30"]
+    traces = [_solo(n, seq) for n in range(5)]
+    assert ("M:k35", "M:k30") in arrows_of(learn_machine(traces, DEFAULT_COMMON)[0])

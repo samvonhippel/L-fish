@@ -93,19 +93,23 @@ def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob
         if a is NONE or n / arr[(i, b)] >= min_prob or (either_node and n / src[(a, i)] >= min_prob) or (rescue_recordings and len(sup[(a, i, b)]) >= rescue_recordings and not (n / arr[(i, b)] < rescue_min_share and n / src[(a, i)] < rescue_min_share)):    # a is NONE: first event, any state may start
             allowed.add((a, i, b))
     if cover < 1.0:
-        # COMMON arrows, judged per node: for each (own last, partner input) keep the commonest exits
-        # until they account for `cover` of the departures; the rest are rare relative to that node
-        by = defaultdict(list)
-        for k in allowed:
-            by[(k[0], k[1])].append((c[k], str(k[2]), k))
-        allowed = set()
-        for lst in by.values():
-            lst.sort(key=lambda x: (-x[0], x[1]))
-            tot = sum(x[0] for x in lst); cum = 0
-            for n, _, k in lst:
-                if cum / tot >= cover:
-                    break
-                allowed.add(k); cum += n
+        # COMMON arrows, judged against the arrow's own two nodes: kept if it is among the commonest exits of
+        # its source node (own last, partner input) until they cover `cover` of its departures, OR among the
+        # commonest entries of its target step (partner input, next) until they cover `cover` of its arrivals.
+        def top(groupkey):
+            by = defaultdict(list)
+            for k in allowed:
+                by[groupkey(k)].append((c[k], str(k[2]), k))
+            kept = set()
+            for lst in by.values():
+                lst.sort(key=lambda x: (-x[0], x[1]))
+                tot = sum(x[0] for x in lst); cum = 0
+                for n, _, k in lst:
+                    if cum / tot >= cover:
+                        break
+                    kept.add(k); cum += n
+            return kept
+        allowed = top(lambda k: (k[0], k[1])) | top(lambda k: (k[1], k[2]))
     return allowed
 
 
@@ -349,7 +353,7 @@ def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] =
         name = "female" if mach.role == "F" else "male"
         partner = alph["M" if mach.role == "F" else "F"]
         rare = set(mach.edges()) - set(cmach.edges())        # real arrows that are not in the common machine
-        for tag, mm, rr in (("", mach, rare), ("_common", cmach, set())):
+        for tag, mm, rr in (("", mach, rare),) + ((("_common", cmach, set()),) if rare else ()):      # a common machine identical to the full one is not written twice
             base = os.path.join(out_dir, f"automaton_{name}_reactive{tag}")
             # probabilities (weighted.py): P(next | own last, partner input) per arrow
             w = WeightedIO(joint, mm.role, mm.triples, alph[mm.role], mm.mode)

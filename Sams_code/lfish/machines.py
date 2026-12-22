@@ -54,11 +54,13 @@ STRONG, WEAK = "ff", "40"
 #                  prediction got steadily WORSE as any share cutoff (1% ... 10%) was added, and was
 #                  flat for 1..10 recordings (2 is within 0.001 nats of the best, and keeps every
 #                  behaviour, including the male flee that is seen in only 2 recordings).
-#   COMMON machine the full machine's arrows, but per source node only its commonest exits, until they
-#                  account for 99% of that node's departures.  Rare = the exits left over, so rarity is
-#                  judged against the node's own traffic, never against the total number of transitions.
-#                  (99% explains 99.5% of male and 99.8% of female held-out transitions; the old
-#                  5%-of-arrivals rule explained 97.2% / 98.6% with fewer arrows.)
+#   COMMON machine the full machine's arrows that are main routes at EITHER end: one of the commonest exits of
+#                  its source (until they account for 99% of that node's departures) or one of the commonest
+#                  entries of its target (until they account for 99% of its arrivals).  Rare = an arrow that is
+#                  marginal at BOTH ends, so rarity is judged against the arrow's own two behaviours, never
+#                  against the total number of transitions.  The target-end test keeps the single way into a
+#                  rare behaviour (head up right -> flee is 0.2% of head-up's exits but all of flee's arrivals).
+#                  Held-out prediction is the same as the full machine's (see calibration/cutoff_study.py).
 DEFAULT = dict(window=2, min_support=2, min_prob=0.0, cover=1.0)
 COMMON_COVER = 0.99
 DEFAULT_COMMON = dict(DEFAULT, cover=COMMON_COVER)

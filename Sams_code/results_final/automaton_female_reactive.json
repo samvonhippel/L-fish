@@ -1,11 +1,6 @@
 {
  "role": "F",
- "rare_arrows": [
-  [
-   "F:k21",
-   "F:k22"
-  ]
- ],
+ "rare_arrows": [],
  "triples [own_last, partner_input, next, P(next | own_last, partner_input)]": [
   [
    "F:k17",

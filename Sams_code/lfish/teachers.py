@@ -58,8 +58,9 @@ class WindowTeacher:
     min_support  a window must occur in >= this many different recordings   (evidence)
     rare_enrich  protects rare behaviours from min_prob: the bar for a window ending in
                  behaviour b is min(min_prob, rare_enrich * base_rate(b)); 0 disables
-    cover        COMMON-arrow rule, judged per source node: keep a node's most frequent exits only until they account for
-                 this share of its departures (1.0 keeps every exit that passed the other tests)
+    cover        COMMON-arrow rule (1.0 = off): keep an arrow if it is among the commonest exits of its source until they
+                 account for this share of its departures, or among the commonest entries of its target until they account
+                 for this share of its arrivals
     either_node  a window is also real if it carries >= min_prob of the departures from its SOURCE node (not only of the arrivals at its target), so the main exits of a rare behaviour are kept
     rescue_min_share  the rescue does not apply to an arrow under this share of BOTH arrivals at its target and departures from its source (default off; 1% in use)
     rescue_recordings  RESCUE: a window seen in >= this many different recordings is kept even
@@ -164,19 +165,25 @@ class WindowTeacher:
             if ok:
                 allowed.add(g)
         if cover < 1.0 and window > 1:
-            # per-node coverage: for each context, keep its commonest exits until they cover `cover`
-            # of the departures; the exits left over are 'rare' relative to THAT node
-            by = defaultdict(list)
-            for g in allowed:
-                by[g[:-1]].append((occ[g], g))
-            allowed = set()
-            for ctx_, lst in by.items():
-                lst.sort(key=lambda x: (-x[0], x[1]))
-                tot_ = sum(n for n, _ in lst); cum = 0
-                for n, g in lst:
-                    if cum / tot_ >= cover:
-                        break
-                    allowed.add(g); cum += n
+            # COMMON arrows, judged against the arrow's own two behaviours (never the total number of
+            # transitions): an arrow is kept if it is one of the commonest EXITS of its source, until
+            # they cover `cover` of the source's departures, OR one of the commonest ENTRIES of its
+            # target, until they cover `cover` of the target's arrivals.  The second test matters for
+            # a rare behaviour: its one way in is a tiny share of the source's exits but all of its arrivals.
+            def top(groupkey):
+                by = defaultdict(list)
+                for g in allowed:
+                    by[groupkey(g)].append((occ[g], g))
+                kept = set()
+                for lst in by.values():
+                    lst.sort(key=lambda x: (-x[0], x[1]))
+                    tot_ = sum(n for n, _ in lst); cum = 0
+                    for n, g in lst:
+                        if cum / tot_ >= cover:
+                            break
+                        kept.add(g); cum += n
+                return kept
+            allowed = top(lambda g: g[:-1]) | top(lambda g: g[1:])
         self.allowed = allowed
         # shorter strings are possible iff they can sit inside an allowed window
         factors = set()

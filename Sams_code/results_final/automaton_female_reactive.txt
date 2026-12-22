@@ -10,7 +10,7 @@ female reacting (latest partner input): 18 own-behaviour arrows, 139 (own, partn
   U -> E  P=0.03  when partner's input is: C,D,F,J,M,S
   U -> R  P=0.22  when partner's input is: C,D,F,J,K,M,S,V,Z
   U -> U  P=0.32  when partner's input is: C,D,F,J,K,M,S,V,Z
-  U -> I  P=0.00  [rare]  when partner's input is: J,M
+  U -> I  P=0.00  when partner's input is: J,M
   U -> O  P=0.42  when partner's input is: C,D,F,J,K,M,S,V,Z
   I -> O  P=1.00  when partner's input is: J
   O -> E  P=0.01  when partner's input is: J,M,S
