@@ -281,7 +281,7 @@ def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence
     letters that ENABLE it ('*' if nearly any partner behaviour does).  `probs` {(a, b): P(b | a)} sets
     the line width and adds the percentage to the label.  `accept` = key letters
     drawn as accepting (double circle), e.g. the mating behaviour once it is known."""
-    from .machines import FEMALE_COLOR, MALE_COLOR, RARE_COLOR
+    from .machines import FEMALE_COLOR, MALE_COLOR, STRONG, WEAK
     col = FEMALE_COLOR if machine.role == "F" else MALE_COLOR
     pc = MALE_COLOR if machine.role == "F" else FEMALE_COLOR
     name = "female" if machine.role == "F" else "male"
@@ -289,7 +289,7 @@ def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence
     nodes = sorted({a for a, _ in edges} | {b for _, b in edges})
     esc = lambda l: l.replace("\\", "\\\\")
     L = ["digraph G {", "rankdir=LR; labelloc=t; fontname=Helvetica;",
-         f'label="{name} reacting: arrow label = partner\'s {"behaviour in progress (idle = none)" if machine.mode == "ongoing" else "latest behaviour"} that enables the arrow{"  (purple arrows: real but rare)" if rare else ""}";',
+         f'label="{name} reacting: arrow label = partner\'s {"behaviour in progress (idle = none)" if machine.mode == "ongoing" else "latest behaviour"} that enables the arrow{"  (faint arrows: real but rare)" if rare else ""}";',
          'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=1.15,height=1.15,fixedsize=true,margin=0,fontsize=10];',
          'edge [fontname=Helvetica,fontsize=9];']
     for n in nodes:
@@ -303,7 +303,7 @@ def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence
             pr = probs[(a, b)]
             L.append(f'"{a}" -> "{b}" [color="{col}88", fontcolor="{pc}", label="{lab}  {100 * pr:.0f}%", penwidth={0.5 + 6 * pr:.2f}];')
         else:
-            ec = RARE_COLOR if (a, b) in rare else col + "88"
+            ec = col + (WEAK if (a, b) in rare else STRONG)
             L.append(f'"{a}" -> "{b}" [color="{ec}", fontcolor="{pc}", label="{lab}"];')
     L.append("}")
     return "\n".join(L)

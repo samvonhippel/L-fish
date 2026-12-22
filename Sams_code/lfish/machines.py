@@ -47,8 +47,8 @@ BEHAVIOUR_NAMES = {"E": "bump left", "R": "head up left", "U": "head up right", 
                    "X": "place", "V": "creep", "M": "bite / chase"}
 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
-# Arrows that are real but RARE are drawn in this colour in the full machines (see build_three).
-RARE_COLOR = "#7b3fa0"
+# Arrows that are real but RARE are drawn faint (same hue, low opacity); common arrows are drawn solid.
+STRONG, WEAK = "ff", "40"
 # Noise rule (see teachers.py): an arrow a->b is real iff it occurs in >= min_support different
 # recordings AND it carries >= min_prob (5%) of all the traffic ARRIVING at b (share="to":
 # count(a,b) / count(arrivals at b), whatever the source).  Because the yardstick is the target's
@@ -200,7 +200,7 @@ def to_dot(dfa: DFA, title: str = "", rare: set = frozenset()) -> str:
     for (q, a), r in sorted(dfa.delta.items()):
         if q == 0:
             continue
-        L.append(f'q{q} -> q{r} [color="{RARE_COLOR if (sym_of[q], a) in rare else _color(a) + "88"}"];')
+        L.append(f'q{q} -> q{r} [color="{_color(a) + (WEAK if (sym_of[q], a) in rare else STRONG)}"];')
     L.append('}')
     return "\n".join(L)
 
@@ -208,7 +208,7 @@ def to_dot(dfa: DFA, title: str = "", rare: set = frozenset()) -> str:
 # Write one machine as .dot (graph), .png (rendered if graphviz exists), .txt (human-readable
 # transition list) and .json (machine-readable).  Rerunning overwrites, so outputs never go stale.
 def write_machine(name: str, m: dict, out_dir: str) -> None:
-    """Writes the FULL machine as automaton_<name>.* (rare arrows purple) and the COMMON machine as
+    """Writes the FULL machine as automaton_<name>.* (rare arrows faint) and the COMMON machine as
     automaton_<name>_common.* (no rare arrows)."""
     _write_one(name, m["dfa"], out_dir, m.get("rare", set()))
     if "common_dfa" in m:
@@ -218,7 +218,7 @@ def write_machine(name: str, m: dict, out_dir: str) -> None:
 def _write_one(name: str, dfa, out_dir: str, rare: set) -> None:
     import os
     base = os.path.join(out_dir, f"automaton_{name}")
-    note = "  (purple arrows: real but rare)" if rare else ""
+    note = "  (faint arrows: real but rare)" if rare else ""
     open(base + ".dot", "w").write(to_dot(dfa, f"{name}: one state per keystroke ({dfa.n_states - 1} states){note}", rare))
     names = {0: "start"}
     for (q, a), r in dfa.delta.items():

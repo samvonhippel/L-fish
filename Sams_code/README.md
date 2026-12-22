@@ -15,7 +15,7 @@ teacher. One state per keystroke (labelled with the keyboard letter, blue = fema
     ./run.sh --out DIR --root PATH
 
 Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Outputs per machine:
-`automaton_{combined,female,male,female_reactive,male_reactive}.{dot,png,json,txt}` (the FULL machine: rare arrows in purple) and the same with `_common` (the COMMON machine: no rare arrows), plus `composition.txt` and `recommended.json` (sizes, parameters, self-checks).
+`automaton_{combined,female,male,female_reactive,male_reactive}.{dot,png,json,txt}` (the FULL machine: rare arrows drawn faint, common ones solid) and the same with `_common` (the COMMON machine: no rare arrows), plus `composition.txt` and `recommended.json` (sizes, parameters, self-checks).
 
 ## The tool (`lfish/`, ~2,000 lines)
 | file | job |
