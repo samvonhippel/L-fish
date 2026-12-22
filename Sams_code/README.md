@@ -7,7 +7,7 @@ teacher. One state per keystroke (labelled with the keyboard letter, blue = fema
 - `automaton_female_reactive`, `automaton_male_reactive` + `composition.txt`: **the model of record.** Each animal's
   machine reads the partner's latest behaviour as input (task sheet: P = (I, O, S, T), I = other animal, O = own);
   the two are composed asynchronously (see `lfish/coupled.py`). The female reads the male's latest-started behaviour, the male reads the female's behaviour still in progress (or `idle`). Arrow labels = partner behaviours that enable it, `*` = any.
-- `automaton_combined`: baseline, one machine over the time-merged word (kept for comparison; weaker, see extras).
+- `automaton_combined`: baseline, one machine over the time-merged word (kept for comparison; weaker).
 - `--accept W,E` draws the given key letters as accepting states (double circle), for "accepting = mating" once known.
 
 ## Use it
@@ -17,7 +17,7 @@ teacher. One state per keystroke (labelled with the keyboard letter, blue = fema
 Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Outputs per machine:
 `automaton_{combined,female,male}.{dot,png,json,txt}` and `recommended.json` (sizes, parameters, self-checks).
 
-## The tool (`lfish/`, ~1,600 lines)
+## The tool (`lfish/`, ~2,000 lines)
 | file | job |
 |---|---|
 | `cpr.py` | strict .CPR parser, duplicate removal |
@@ -27,18 +27,16 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `automata.py` | DFA, minimisation, equivalence, scoring helpers |
 | `coupled.py` | reactive (input/output) machines and their asynchronous composition |
 | `machines.py` | the own-order machines, one-state-per-keystroke unfolding, key letters, drawing |
+| `consensus.py` | hold-out repeats and the consensus ("average") machine |
+| `weighted.py` | arrow probabilities for the txt/json outputs |
 | `run.py` | command line |
 
 Noise rule (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 5% of
 all traffic arriving at b, OR occurs in >= 10 recordings (the rescue: real habits recur across many
-independent recordings, observer slips do not; see `extras/rescue_sweep.py`). Tests: `python -m pytest tests`.
-
-## Everything else (`extras/`)
-Not needed to run the tool: Alergia cross-check, parameter sweep, synthetic benchmark, noise-rule study,
-independent-composition comparison, earlier results. See `extras/README.md`.
+independent recordings, observer slips do not). Tests: `python -m pytest tests`.
 
 ## Layout of this folder (the only part of the repo we add)
-- `lfish/`, `extras/`, `tests/`, `run.sh` : the code. It reads the supplied recordings from the repo root (`--root`, default two levels up), which is the material we were given and which is not changed.
+- `lfish/`, `tests/`, `run.sh` : the code. It reads the supplied recordings from the repo root (`--root`, default two levels up), which is the material we were given and which is not changed.
 - `results_final/` : the current machines (txt, json, dot, png).
 - `docs/L-star_and_the_L-fish_program.docx` : the write-up (what L* is, how we used it, the program, comparison with earlier stickleback models).
 - `ethograms_redone_2026-12.pdf` : the redone ethograms the behaviour names come from.

@@ -39,7 +39,7 @@ from .traces import Trace
 NONE = None          # "nothing yet"
 IDLE = "~"           # partner is doing nothing right now (mode "ongoing")
 DEFAULT_IO = dict(min_support=2, min_prob=0.05, rescue_recordings=10)   # rescue: see learn_triples
-# Which partner signal each animal reads (extras/ongoing_study.py): the female reacts to the male's latest
+# Which partner signal each animal reads (chosen by an earlier comparison of the options): the female reacts to the male's latest
 # behaviour, the male to the female's behaviour still IN PROGRESS (or "idle").
 DEFAULT_MODES = {"F": "latest", "M": "ongoing"}
 
