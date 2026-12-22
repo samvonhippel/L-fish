@@ -35,6 +35,11 @@ from .traces import Trace, alphabet_of
 KEY_LETTERS = {17: "W", 18: "E", 21: "Y", 22: "U", 23: "I", 30: "A", 31: "S", 32: "D", 35: "H",
                36: "J", 43: "\\", 44: "Z", 45: "X", 46: "C", 50: "M"}
 
+# Behaviour names KNOWN so far, by keyboard letter.  Source: the old ethogram sheet in the repo
+# (ethograms_all.pdf); the redone ethograms are not in yet.  Letters missing here are still unknown
+# and keep showing only the letter.  Edit this table when the new list is complete, then re-run.
+BEHAVIOUR_NAMES = {"D": "glue", "X": "place", "S": "bore", "M": "chase", "J": "zig zag", "I": "flee", "U": "head up right"}
+
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 # Noise rule (see teachers.py): an arrow a->b is real iff it occurs in >= min_support different
 # recordings AND it carries >= min_prob (8%) of all the traffic ARRIVING at b (share="to":
@@ -144,6 +149,12 @@ def key_letter(sym: str) -> str:
     return KEY_LETTERS.get(n, str(n))
 
 
+def key_name(sym: str) -> str:
+    """'M:k32' -> 'D glue' when the behaviour is known, else just the letter."""
+    L = key_letter(sym)
+    return f"{L} {BEHAVIOUR_NAMES[L]}" if L in BEHAVIOUR_NAMES else L
+
+
 # Display label for a symbol: the keyboard letter, backslash-escaped for graphviz.
 def _num(sym: str) -> str:
     return key_letter(sym).replace("\\", "\\\\")      # escaped for graphviz
@@ -160,11 +171,11 @@ def to_dot(dfa: DFA, title: str = "") -> str:
     used = {q for (q, a) in dfa.delta if q != 0} | {r for r in dfa.delta.values()}
     sym_of = {r: a for (q, a), r in dfa.delta.items()}      # state r is entered only by symbol a
     L = ['digraph G {', 'rankdir=LR; labelloc=t; fontname=Helvetica;', f'label="{title}";',
-         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=true];',
+         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=false,margin=0.04,fontsize=11];',
          'edge [arrowsize=0.6];']
     for r in sorted(used):
         a = sym_of[r]
-        L.append(f'q{r} [label="{_num(a)}", fillcolor="{_color(a)}"];')
+        L.append(f'q{r} [label="{_num(a)}{(chr(92) + "n" + BEHAVIOUR_NAMES[key_letter(a)]) if key_letter(a) in BEHAVIOUR_NAMES else ""}", fillcolor="{_color(a)}"];')
     for (q, a), r in sorted(dfa.delta.items()):
         if q == 0:
             continue

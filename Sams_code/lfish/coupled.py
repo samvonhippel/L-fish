@@ -261,6 +261,15 @@ class Composition:
 # ----------------------------------------------------------------------------------------------
 # drawing and output
 # ----------------------------------------------------------------------------------------------
+def _node_label(sym: str) -> str:
+    """Node text: letter, plus the behaviour name on a second line when it is known."""
+    from .machines import key_letter, BEHAVIOUR_NAMES
+    if sym == IDLE:
+        return "idle"
+    L = key_letter(sym)
+    return (L.replace("\\", "\\\\") + "\\n" + BEHAVIOUR_NAMES[L]) if L in BEHAVIOUR_NAMES else L.replace("\\", "\\\\")
+
+
 def _letter(sym: str) -> str:
     from .machines import key_letter
     return "idle" if sym == IDLE else key_letter(sym)
@@ -280,11 +289,11 @@ def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence
     esc = lambda l: l.replace("\\", "\\\\")
     L = ["digraph G {", "rankdir=LR; labelloc=t; fontname=Helvetica;",
          f'label="{name} reacting: arrow label = partner\'s {"behaviour in progress (idle = none)" if machine.mode == "ongoing" else "latest behaviour"} that enables the arrow";',
-         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=true];',
+         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=false,margin=0.04,fontsize=11];',
          'edge [fontname=Helvetica,fontsize=9];']
     for n in nodes:
         shape = "doublecircle" if _letter(n) in accept else "circle"
-        L.append(f'"{n}" [label="{esc(_letter(n))}", fillcolor="{col}", shape={shape}];')
+        L.append(f'"{n}" [label="{_node_label(n)}", fillcolor="{col}", shape={shape}];')
     big = max(1, int(0.8 * len(partner_alphabet)))
     for (a, b), ins in sorted(edges.items()):
         ins = {i for i in ins if i is not NONE}
