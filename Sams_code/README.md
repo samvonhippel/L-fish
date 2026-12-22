@@ -15,7 +15,7 @@ teacher. One state per keystroke (labelled with the keyboard letter, blue = fema
     ./run.sh --out DIR --root PATH
 
 Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Outputs per machine:
-`automaton_{combined,female,male}.{dot,png,json,txt}` and `recommended.json` (sizes, parameters, self-checks).
+`automaton_{combined,female,male,female_reactive,male_reactive}.{dot,png,json,txt}` (the FULL machine: rare arrows in purple) and the same with `_common` (the COMMON machine: no rare arrows), plus `composition.txt` and `recommended.json` (sizes, parameters, self-checks).
 
 ## The tool (`lfish/`, ~2,000 lines)
 | file | job |
@@ -31,9 +31,11 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `weighted.py` | arrow probabilities for the txt/json outputs |
 | `run.py` | command line |
 
-Noise rule (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 5% of
-all traffic arriving at b, OR occurs in >= 10 recordings and is not under 1% of both the arrivals at b and the departures from a (the rescue with its floor: real habits recur across many
-independent recordings, observer slips do not). Tests: `python -m pytest tests`.
+Noise rule (`machines.DEFAULT`). COMMON machine (`DEFAULT_COMMON`, rescue off): an arrow a->b is kept iff it occurs
+in >= 2 recordings and carries >= 5% of the arrivals at b OR >= 5% of the departures from a. FULL machine: also keeps an
+arrow below that if it occurs in >= 10 recordings and is not under 1% of BOTH the arrivals at b and the departures from a
+(real habits recur across many recordings, observer slips do not). A RARE arrow is one in the full machine but not the
+common one; rarity is judged against the two behaviours it joins, never against the total number of transitions. Tests: `python -m pytest tests`.
 
 ## Layout of this folder (the only part of the repo we add)
 - `lfish/`, `tests/`, `run.sh` : the code. It reads the supplied recordings from the repo root (`--root`, default two levels up), which is the material we were given and which is not changed.
