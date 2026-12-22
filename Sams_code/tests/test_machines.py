@@ -56,9 +56,15 @@ def test_async_product_is_independent_interleaving():
     assert explained_fraction(prod, ["F:k2", "F:k1"], any_start=False) < 1.0
 
 
-def test_common_machine_settings_differ_from_full_only_in_the_rescue():
-    """Common = the 5% rule alone; full = the same rule plus the rescue and its 1% floor."""
-    from lfish.machines import DEFAULT, DEFAULT_COMMON
-    assert DEFAULT_COMMON["rescue_recordings"] == 0 and DEFAULT["rescue_recordings"] > 0
-    same = [k for k in DEFAULT if k not in ("rescue_recordings", "rescue_min_share")]
-    assert all(DEFAULT[k] == DEFAULT_COMMON[k] for k in same)
+def test_common_machine_keeps_commonest_exits_per_node():
+    """Full = every arrow seen in >= 2 recordings.  Common = per source node, the commonest exits that
+    account for 99% of its departures: the 1-in-200 exit a->c is rare for node a, so it drops."""
+    from lfish.machines import DEFAULT, DEFAULT_COMMON, arrows_of, learn_machine
+    def trace(n):
+        syms = tuple(["M:k35", "M:k36"] * 200 + ["M:k35", "M:k30"])      # J->K 200 times, J->S once
+        return Trace(f"t{n}", f"g{n}", "solo", syms, tuple(float(i) for i in range(len(syms))), (), tuple(float(i) + .5 for i in range(len(syms))))
+    traces = [trace(n) for n in range(5)]
+    full = arrows_of(learn_machine(traces, DEFAULT)[0])
+    common = arrows_of(learn_machine(traces, DEFAULT_COMMON)[0])
+    assert ("M:k35", "M:k30") in full and ("M:k35", "M:k30") not in common
+    assert common < full and ("M:k35", "M:k36") in common

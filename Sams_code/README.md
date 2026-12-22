@@ -31,14 +31,16 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `weighted.py` | arrow probabilities for the txt/json outputs |
 | `run.py` | command line |
 
-Noise rule (`machines.DEFAULT`). COMMON machine (`DEFAULT_COMMON`, rescue off): an arrow a->b is kept iff it occurs
-in >= 2 recordings and carries >= 5% of the arrivals at b OR >= 5% of the departures from a. FULL machine: also keeps an
-arrow below that if it occurs in >= 10 recordings and is not under 1% of BOTH the arrivals at b and the departures from a
-(real habits recur across many recordings, observer slips do not). A RARE arrow is one in the full machine but not the
-common one; rarity is judged against the two behaviours it joins, never against the total number of transitions. Tests: `python -m pytest tests`.
+Noise rule, chosen by cross-validation on held-out trials (`calibration/cutoff_study.py`, ~2 min):
+FULL machine (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 recordings (any cutoff on its share of
+traffic made held-out prediction worse). COMMON machine (`DEFAULT_COMMON`, cover 0.99): per source node, keep its commonest
+exits until they account for 99% of the node's departures. RARE arrows are the exits left over (in the full machine, not
+the common one); rarity is judged against the node's own exits, never against the total number of transitions. Pictures draw common
+arrows solid and rare arrows faint. In the reactive machines a node is (own last behaviour, partner's input). Tests: `python -m pytest tests`.
 
 ## Layout of this folder (the only part of the repo we add)
 - `lfish/`, `tests/`, `run.sh` : the code. It reads the supplied recordings from the repo root (`--root`, default two levels up), which is the material we were given and which is not changed.
-- `results_final/` : the current machines (txt, json, dot, png).
+- `results_final/` : the current machines (txt, json, dot, png): full and `_common` versions of each.
+- `calibration/cutoff_study.py` : the cross-validation that chose the noise rule.
 - `docs/L-star_and_the_L-fish_program.docx` : the write-up (what L* is, how we used it, the program, comparison with earlier stickleback models).
 - `ethograms_redone_2026-12.pdf` : the redone ethograms the behaviour names come from.

@@ -38,7 +38,7 @@ from .traces import Trace
 
 NONE = None          # "nothing yet"
 IDLE = "~"           # partner is doing nothing right now (mode "ongoing")
-DEFAULT_IO = dict(min_support=2, min_prob=0.05, rescue_recordings=10, rescue_min_share=0.01, either_node=True)   # rescue: see learn_triples
+DEFAULT_IO = dict(min_support=2, min_prob=0.0, cover=1.0)   # same rule as machines.DEFAULT: >= 2 recordings; the COMMON machine adds cover=0.99 per (own last, partner input) node
 # Which partner signal each animal reads (chosen by an earlier comparison of the options): the female reacts to the male's latest
 # behaviour, the male to the female's behaviour still IN PROGRESS (or "idle").
 DEFAULT_MODES = {"F": "latest", "M": "ongoing"}
@@ -74,7 +74,7 @@ def io_events(trace: Trace, role: str, mode: str = "latest"):
 
 
 def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob: float, mode: str = "latest",
-                  rescue_recordings: int = 0, rescue_min_share: float = 0.0, either_node: bool = False) -> Set[tuple]:
+                  rescue_recordings: int = 0, rescue_min_share: float = 0.0, either_node: bool = False, cover: float = 1.0) -> Set[tuple]:
     """The noise rule on (own_last a, partner_last i, next b) triples.
     An arrow is kept if it occurs in >= min_support recordings AND carries >= min_prob of the arrivals
     at (partner input i, next b); RESCUE: an arrow seen in >= rescue_recordings recordings is kept even
@@ -92,6 +92,20 @@ def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob
             continue
         if a is NONE or n / arr[(i, b)] >= min_prob or (either_node and n / src[(a, i)] >= min_prob) or (rescue_recordings and len(sup[(a, i, b)]) >= rescue_recordings and not (n / arr[(i, b)] < rescue_min_share and n / src[(a, i)] < rescue_min_share)):    # a is NONE: first event, any state may start
             allowed.add((a, i, b))
+    if cover < 1.0:
+        # COMMON arrows, judged per node: for each (own last, partner input) keep the commonest exits
+        # until they account for `cover` of the departures; the rest are rare relative to that node
+        by = defaultdict(list)
+        for k in allowed:
+            by[(k[0], k[1])].append((c[k], str(k[2]), k))
+        allowed = set()
+        for lst in by.values():
+            lst.sort(key=lambda x: (-x[0], x[1]))
+            tot = sum(x[0] for x in lst); cum = 0
+            for n, _, k in lst:
+                if cum / tot >= cover:
+                    break
+                allowed.add(k); cum += n
     return allowed
 
 
@@ -174,7 +188,8 @@ def reference_dfa(teacher: IOTeacher) -> DFA:
     for s in teacher.first:
         delta[(0, s)] = ids[s.split(">", 1)[1]]
     for a, s in teacher.A:
-        delta[(ids[a], s)] = ids[s.split(">", 1)[1]]
+        if a in ids:        # an arrow out of a behaviour that no kept arrow leads to can never fire (common machines)
+            delta[(ids[a], s)] = ids[s.split(">", 1)[1]]
     return DFA(teacher.alphabet, 0, delta, None, len(ids))
 
 
@@ -204,7 +219,7 @@ class IOMachine:
 # state per keystroke.  Two self-checks are stored: L* agrees with a direct construction, and the
 # unfold step lost nothing.
 def learn_io_machine(traces: Sequence[Trace], role: str, params: dict = DEFAULT_IO, seed: int = 0, mode: str = "latest") -> IOMachine:
-    triples = learn_triples(traces, role, params["min_support"], params["min_prob"], mode, params.get("rescue_recordings", 0), params.get("rescue_min_share", 0.0), params.get("either_node", False))
+    triples = learn_triples(traces, role, params["min_support"], params["min_prob"], mode, params.get("rescue_recordings", 0), params.get("rescue_min_share", 0.0), params.get("either_node", False), params.get("cover", 1.0))
     return machine_from_triples(triples, role, seed, mode)
 
 
@@ -328,7 +343,7 @@ def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] =
     alph = {"F": sorted({s for t in joint for s in t.symbols if s[0] == "F"}),
             "M": sorted({s for t in joint for s in t.symbols if s[0] == "M"})}
     info = {}
-    common_params = {**params, "rescue_recordings": 0, "rescue_min_share": 0.0}
+    common_params = {**params, "cover": 0.99}
     for mach, cmach in ((f, learn_io_machine(joint, "F", common_params, mode=modes["F"])),
                         (m, learn_io_machine(joint, "M", common_params, mode=modes["M"]))):
         name = "female" if mach.role == "F" else "male"

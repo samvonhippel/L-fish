@@ -1,17 +1,17 @@
 combined_common: 16 states (one per keystroke); every state is initial
-  after E (F:k17): E, R, S, J, K, V, M
-  after R (F:k18): E, R, U, S, J, K, V, M
-  after U (F:k21): R, U, I, O, S, F, J, K, V, M
+  after E (F:k17): E, R, U, S, D, F, J, K, Z, M
+  after R (F:k18): E, R, U, O, S, D, F, J, K, Z, M
+  after U (F:k21): E, R, U, O, S, F, J, K, Z, C, M
   after I (F:k22): J
-  after O (F:k23): U, O, S, J, K, V, M
+  after O (F:k23): R, U, O, S, D, F, J, K, C, M
   after I (M:k22): F
-  after S (M:k30): E, R, U, S, D, F, Z, C, V
-  after D (M:k31): S, Z, C
-  after F (M:k32): E, R, U, O, S, F, J, Z, C, V
-  after J (M:k35): E, R, U, O, J, K, M
-  after K (M:k36): E, R, U, O, S, F, J, V
-  after Z (M:k43): I, S, D, F, Z, C
-  after X (M:k44): S, D, C
-  after C (M:k45): S, Z, X, C
+  after S (M:k30): E, R, U, S, D, F, J, Z, C
+  after D (M:k31): E, R, U, O, S, D, F, J, Z, C
+  after F (M:k32): E, R, U, O, S, D, F, J, Z, C, M
+  after J (M:k35): E, R, U, O, S, F, J, K, M
+  after K (M:k36): E, R, U, O, S, F, J, K
+  after Z (M:k43): R, U, S, D, F, Z, C, M
+  after X (M:k44): S, D, F, Z, X, C
+  after C (M:k45): U, S, D, F, J, Z, X, C, M
   after V (M:k46): E, R, U, O, S, J
-  after M (M:k50): E, R, U, O, J, K, M
+  after M (M:k50): E, R, U, O, S, F, J, K, Z, M

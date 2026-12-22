@@ -49,19 +49,19 @@ BEHAVIOUR_NAMES = {"E": "bump left", "R": "head up left", "U": "head up right", 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 # Arrows that are real but RARE are drawn faint (same hue, low opacity); common arrows are drawn solid.
 STRONG, WEAK = "ff", "40"
-# Noise rule (see teachers.py): an arrow a->b is real iff it occurs in >= min_support different
-# recordings AND it carries >= min_prob (5%) of all the traffic ARRIVING at b (share="to":
-# count(a,b) / count(arrivals at b), whatever the source).  Because the yardstick is the target's
-# own traffic, every behaviour that is reached in some consistent way keeps a state (no key is
-# declared invalid), a stray route into a busy state is cut, and a rare behaviour is not penalised
-# for being rare.  Alternatives (share="from", method="binom") remain selectable; see noise_study.py.
-DEFAULT = dict(window=2, min_support=2, min_prob=0.05, method="ratio", share="to", rare_enrich=0.0, rescue_recordings=10, rescue_min_share=0.01, either_node=True)
-
-# The COMMON machine uses the same rule without the rescue: an arrow must carry >= 5% of the arrivals at
-# its target node OR >= 5% of the departures from its source node.  The FULL machine adds the rescued arrows (recurring in >= 10 recordings, not under 1% of
-# both node shares).  A rare arrow is a full-machine arrow that is not in the common machine, so rarity is
-# judged against the node's own traffic, never against the total number of transitions.
-DEFAULT_COMMON = dict(DEFAULT, rescue_recordings=0, rescue_min_share=0.0)
+# Noise rule (see teachers.py), chosen by cross-validation on held-out trials (calibration/cutoff_study.py):
+#   FULL machine   an arrow a->b is real iff it occurs in >= 2 different recordings.  Held-out
+#                  prediction got steadily WORSE as any share cutoff (1% ... 10%) was added, and was
+#                  flat for 1..10 recordings (2 is within 0.001 nats of the best, and keeps every
+#                  behaviour, including the male flee that is seen in only 2 recordings).
+#   COMMON machine the full machine's arrows, but per source node only its commonest exits, until they
+#                  account for 99% of that node's departures.  Rare = the exits left over, so rarity is
+#                  judged against the node's own traffic, never against the total number of transitions.
+#                  (99% explains 99.5% of male and 99.8% of female held-out transitions; the old
+#                  5%-of-arrivals rule explained 97.2% / 98.6% with fewer arrows.)
+DEFAULT = dict(window=2, min_support=2, min_prob=0.0, cover=1.0)
+COMMON_COVER = 0.99
+DEFAULT_COMMON = dict(DEFAULT, cover=COMMON_COVER)
 
 
 def project(traces: Sequence[Trace], role: str) -> List[Trace]:
@@ -150,7 +150,7 @@ def build_three(traces: Sequence[Trace], params: dict = DEFAULT) -> Dict[str, di
     out = {}
     for name, tr in (("combined", list(traces)), ("female", project(traces, "F")), ("male", project(traces, "M"))):
         machine, result, teacher, learner = learn_machine(tr, params)
-        common = learn_machine(tr, {**params, "rescue_recordings": 0, "rescue_min_share": 0.0})[0]
+        common = learn_machine(tr, {**params, "cover": COMMON_COVER})[0]
         ref = window_reference(teacher)
         out[name] = {"dfa": machine, "common_dfa": common, "rare": arrows_of(machine) - arrows_of(common), "teacher": teacher, "n_traces": len(tr), "n_events": sum(len(t) for t in tr),
                      "lstar_states": result.trimmed().minimized().n_states,
