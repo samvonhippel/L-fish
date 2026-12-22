@@ -53,8 +53,8 @@ class Trace:
 
 # Key presses deliberately left out of the machines, with the reason.  They are counted in the
 # BuildReport (dropped_off_repertoire -> results_final/data_summary.json), never silently removed.
-EXCLUDED_KEYS = {("M", "k22"): "key 22 in a male's file is the female's flee key: 10 events in 3 recordings, "
-                            "8 of them in one trial; read as stray presses, not a male behaviour"}
+EXCLUDED_KEYS = {}      # nothing is removed for now.  (Male key 22, the female's flee key, was left out earlier: 10 events in 3 recordings;
+                        # to leave it out again add ("M", "k22"): "reason" here.)
 
 
 @dataclass

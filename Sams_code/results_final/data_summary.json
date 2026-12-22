@@ -7,7 +7,7 @@
     "solo": 239
   },
   "events": {
-    "all": 82220
+    "all": 82230
   },
   "alphabet": [
     "F:k17",
@@ -15,6 +15,7 @@
     "F:k21",
     "F:k22",
     "F:k23",
+    "M:k22",
     "M:k30",
     "M:k31",
     "M:k32",
@@ -26,14 +27,7 @@
     "M:k46",
     "M:k50"
   ],
-  "excluded_key_presses": [
-    {
-      "role": "M",
-      "key": "k22",
-      "events_left_out": 10,
-      "reason": "key 22 in a male's file is the female's flee key: 10 events in 3 recordings, 8 of them in one trial; read as stray presses, not a male behaviour"
-    }
-  ],
+  "excluded_key_presses": [],
   "replicate_files_set_aside": [
     "FL62151.CPR",
     "FVH2-16R.CPR",

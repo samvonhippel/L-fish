@@ -7,11 +7,11 @@
   },
   "machines": {
     "combined": {
-      "states": 15,
+      "states": 16,
       "traces": 299,
-      "events": 82220,
-      "lstar_states": 12,
-      "membership_queries": 1482,
+      "events": 82230,
+      "lstar_states": 14,
+      "membership_queries": 2280,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,
@@ -29,11 +29,11 @@
       "dropped_keys": []
     },
     "male": {
-      "states": 10,
+      "states": 11,
       "traces": 299,
-      "events": 70850,
-      "lstar_states": 9,
-      "membership_queries": 559,
+      "events": 70860,
+      "lstar_states": 10,
+      "membership_queries": 793,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,
