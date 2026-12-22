@@ -32,7 +32,7 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `run.py` | command line |
 
 Noise rule (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 recordings and carries >= 5% of
-all traffic arriving at b, OR occurs in >= 10 recordings (the rescue: real habits recur across many
+all traffic arriving at b, OR occurs in >= 10 recordings and is not under 1% of both the arrivals at b and the departures from a (the rescue with its floor: real habits recur across many
 independent recordings, observer slips do not). Tests: `python -m pytest tests`.
 
 ## Layout of this folder (the only part of the repo we add)
