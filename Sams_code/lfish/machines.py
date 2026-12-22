@@ -53,7 +53,7 @@ FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 # own traffic, every behaviour that is reached in some consistent way keeps a state (no key is
 # declared invalid), a stray route into a busy state is cut, and a rare behaviour is not penalised
 # for being rare.  Alternatives (share="from", method="binom") remain selectable; see noise_study.py.
-DEFAULT = dict(window=2, min_support=2, min_prob=0.05, method="ratio", share="to", rare_enrich=0.0, rescue_recordings=10)
+DEFAULT = dict(window=2, min_support=2, min_prob=0.05, method="ratio", share="to", rare_enrich=0.0, rescue_recordings=10, rescue_min_share=0.01)
 
 
 def project(traces: Sequence[Trace], role: str) -> List[Trace]:
@@ -177,7 +177,7 @@ def to_dot(dfa: DFA, title: str = "") -> str:
     used = {q for (q, a) in dfa.delta if q != 0} | {r for r in dfa.delta.values()}
     sym_of = {r: a for (q, a), r in dfa.delta.items()}      # state r is entered only by symbol a
     L = ['digraph G {', 'rankdir=LR; labelloc=t; fontname=Helvetica;', f'label="{title}";',
-         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=false,margin=0.04,fontsize=11];',
+         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=1.15,height=1.15,fixedsize=true,margin=0,fontsize=10];',
          'edge [arrowsize=0.6];']
     for r in sorted(used):
         a = sym_of[r]
@@ -258,7 +258,7 @@ def interaction_dot(rows: list) -> str:
     them are the interaction; width = how often, label = lift (x chance)."""
     L = ['digraph G {', 'rankdir=LR; labelloc=t; fontname=Helvetica; nodesep=0.3; ranksep=3;',
          'label="Interaction: who reacts to whom (arrow label = lift over chance)";',
-         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=true];',
+         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=1.15,height=1.15,fixedsize=true,margin=0,fontsize=10];',
          'edge [fontname=Helvetica,fontsize=9];']
     fem = sorted({r["from"] for r in rows if r["from"][0] == "F"} | {r["to"] for r in rows if r["to"][0] == "F"})
     mal = sorted({r["from"] for r in rows if r["from"][0] == "M"} | {r["to"] for r in rows if r["to"][0] == "M"})

@@ -6,15 +6,16 @@
     "method": "ratio",
     "share": "to",
     "rare_enrich": 0.0,
-    "rescue_recordings": 10
+    "rescue_recordings": 10,
+    "rescue_min_share": 0.01
   },
   "machines": {
     "combined": {
       "states": 16,
       "traces": 299,
       "events": 82230,
-      "lstar_states": 15,
-      "membership_queries": 2911,
+      "lstar_states": 16,
+      "membership_queries": 2579,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,
@@ -35,8 +36,8 @@
       "states": 11,
       "traces": 299,
       "events": 70860,
-      "lstar_states": 9,
-      "membership_queries": 720,
+      "lstar_states": 10,
+      "membership_queries": 900,
       "unfold_lossless": true,
       "lstar_agrees": true,
       "one_state_per_key": true,

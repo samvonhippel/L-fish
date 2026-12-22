@@ -72,3 +72,17 @@ def test_rescue_keeps_arrow_seen_in_many_recordings():
     base = learn_triples(traces, "F", 2, 0.05, "latest", 0)
     resc = learn_triples(traces, "F", 2, 0.05, "latest", 5)
     assert resc >= base and len(resc) >= len(base)
+
+
+def test_rescue_share_floor_drops_slip_like_arrow():
+    """A rescued arrow under 1% of BOTH arrivals at its target and departures from its source is dropped."""
+    from lfish.coupled import learn_triples
+    from lfish.traces import Trace
+    def tr(n):
+        syms = ("F:k17", "F:k18") * 200 + ("F:k17", "F:k17")      # k17 -> k17 is a 0.5% slip next to 200 k17 -> k18
+        return Trace(f"t{n}", f"g{n}", "joint", syms, tuple(float(i) for i in range(len(syms))), (), tuple(float(i) + .5 for i in range(len(syms))))
+    traces = [tr(n) for n in range(12)]
+    keep = learn_triples(traces, "F", 2, 0.05, "latest", 10, 0.0)
+    drop = learn_triples(traces, "F", 2, 0.05, "latest", 10, 0.01)
+    assert ("F:k17", "~", "F:k17") in keep or any(x[0] == "F:k17" and x[2] == "F:k17" for x in keep)
+    assert not any(x[0] == "F:k17" and x[2] == "F:k17" for x in drop)

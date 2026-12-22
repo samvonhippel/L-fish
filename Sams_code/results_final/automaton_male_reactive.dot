@@ -1,7 +1,7 @@
 digraph G {
 rankdir=LR; labelloc=t; fontname=Helvetica;
 label="male reacting: arrow label = partner's behaviour in progress (idle = none) that enables the arrow";
-node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=false,margin=0.04,fontsize=11];
+node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=1.15,height=1.15,fixedsize=true,margin=0,fontsize=10];
 edge [fontname=Helvetica,fontsize=9];
 "M:k30" [label="S\nbore", fillcolor="#d1603d", shape=circle];
 "M:k31" [label="D\nglue", fillcolor="#d1603d", shape=circle];

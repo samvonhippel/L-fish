@@ -58,6 +58,7 @@ class WindowTeacher:
     min_support  a window must occur in >= this many different recordings   (evidence)
     rare_enrich  protects rare behaviours from min_prob: the bar for a window ending in
                  behaviour b is min(min_prob, rare_enrich * base_rate(b)); 0 disables
+    rescue_min_share  the rescue does not apply to an arrow under this share of BOTH arrivals at its target and departures from its source (default off; 1% in use)
     rescue_recordings  RESCUE: a window seen in >= this many different recordings is kept even
                  if its share is below min_prob (many independent recordings = real habit, not an
                  observer slip); 0 disables
@@ -67,7 +68,7 @@ class WindowTeacher:
     """
 
     def __init__(self, traces: Sequence[Trace], alphabet: Sequence[str], window: int = 3,
-                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, method: str = "ratio", share: str = "from", min_lift: float = 0.0, rescue_recordings: int = 0,
+                 min_support: int = 2, min_prob: float = 0.0, rare_enrich: float = 0.0, method: str = "ratio", share: str = "from", min_lift: float = 0.0, rescue_recordings: int = 0, rescue_min_share: float = 0.0,
                  eps: float = 0.3, alpha: float = 0.01, n_walks: int = 600,
                  walk_len: Optional[int] = None, seed: int = 0):
         if window < 1:
@@ -149,8 +150,11 @@ class WindowTeacher:
                 #   lift = (c / arrivals(b)) / (occurrences(source) / all events)
                 arrivals_b = occ[g[1:]]
                 ok = arrivals_b > 0 and (c / arrivals_b) / (occ[g[:-1]] / total) >= min_lift
-            if not ok and rescue_recordings and sup[g] >= rescue_recordings:
-                ok = True      # RESCUE: recurs across many independent recordings, so it is not noise
+            if not ok and rescue_recordings and sup[g] >= rescue_recordings and not (ctx > 0 and c / ctx < rescue_min_share and c / max(1, occ[g[:-1]]) < rescue_min_share):
+                ok = True      # RESCUE: recurs across many independent recordings, so it is not noise.
+                #               FLOOR: unless it carries under rescue_min_share (1%) of arrivals at its target AND
+                #               under 1% of departures from its source: rare from both sides looks like a slip.
+                #               (An arrow out of a rare behaviour has a large departure share and is kept.)
             if ok:
                 allowed.add(g)
         self.allowed = allowed

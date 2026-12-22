@@ -38,7 +38,7 @@ from .traces import Trace
 
 NONE = None          # "nothing yet"
 IDLE = "~"           # partner is doing nothing right now (mode "ongoing")
-DEFAULT_IO = dict(min_support=2, min_prob=0.05, rescue_recordings=10)   # rescue: see learn_triples
+DEFAULT_IO = dict(min_support=2, min_prob=0.05, rescue_recordings=10, rescue_min_share=0.01)   # rescue: see learn_triples
 # Which partner signal each animal reads (chosen by an earlier comparison of the options): the female reacts to the male's latest
 # behaviour, the male to the female's behaviour still IN PROGRESS (or "idle").
 DEFAULT_MODES = {"F": "latest", "M": "ongoing"}
@@ -74,14 +74,15 @@ def io_events(trace: Trace, role: str, mode: str = "latest"):
 
 
 def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob: float, mode: str = "latest",
-                  rescue_recordings: int = 0) -> Set[tuple]:
+                  rescue_recordings: int = 0, rescue_min_share: float = 0.0) -> Set[tuple]:
     """The noise rule on (own_last a, partner_last i, next b) triples.
     An arrow is kept if it occurs in >= min_support recordings AND carries >= min_prob of the arrivals
     at (partner input i, next b); RESCUE: an arrow seen in >= rescue_recordings recordings is kept even
-    below min_prob, because an observer slip does not recur across many independent recordings."""
-    c, sup, arr = Counter(), defaultdict(set), Counter()
+    below min_prob (unless it is under rescue_min_share of both the arrivals at its target and the departures from its source), because an observer slip does not recur across many independent recordings."""
+    c, sup, arr, src = Counter(), defaultdict(set), Counter(), Counter()
     for k, t in enumerate(traces):
         for a, i, b in io_events(t, role, mode):
+            src[(a, i)] += 1
             c[(a, i, b)] += 1
             sup[(a, i, b)].add(k)
             arr[(i, b)] += 1
@@ -89,7 +90,7 @@ def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob
     for (a, i, b), n in c.items():
         if len(sup[(a, i, b)]) < min_support:
             continue
-        if a is NONE or n / arr[(i, b)] >= min_prob or (rescue_recordings and len(sup[(a, i, b)]) >= rescue_recordings):    # a is NONE: first event, any state may start
+        if a is NONE or n / arr[(i, b)] >= min_prob or (rescue_recordings and len(sup[(a, i, b)]) >= rescue_recordings and not (n / arr[(i, b)] < rescue_min_share and n / src[(a, i)] < rescue_min_share)):    # a is NONE: first event, any state may start
             allowed.add((a, i, b))
     return allowed
 
@@ -203,7 +204,7 @@ class IOMachine:
 # state per keystroke.  Two self-checks are stored: L* agrees with a direct construction, and the
 # unfold step lost nothing.
 def learn_io_machine(traces: Sequence[Trace], role: str, params: dict = DEFAULT_IO, seed: int = 0, mode: str = "latest") -> IOMachine:
-    triples = learn_triples(traces, role, params["min_support"], params["min_prob"], mode, params.get("rescue_recordings", 0))
+    triples = learn_triples(traces, role, params["min_support"], params["min_prob"], mode, params.get("rescue_recordings", 0), params.get("rescue_min_share", 0.0))
     return machine_from_triples(triples, role, seed, mode)
 
 
@@ -289,7 +290,7 @@ def io_dot(machine: IOMachine, partner_alphabet: Sequence[str], accept: Sequence
     esc = lambda l: l.replace("\\", "\\\\")
     L = ["digraph G {", "rankdir=LR; labelloc=t; fontname=Helvetica;",
          f'label="{name} reacting: arrow label = partner\'s {"behaviour in progress (idle = none)" if machine.mode == "ongoing" else "latest behaviour"} that enables the arrow";',
-         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=0.55,fixedsize=false,margin=0.04,fontsize=11];',
+         'node [shape=circle,style=filled,fontname=Helvetica,fontcolor=white,width=1.15,height=1.15,fixedsize=true,margin=0,fontsize=10];',
          'edge [fontname=Helvetica,fontsize=9];']
     for n in nodes:
         shape = "doublecircle" if _letter(n) in accept else "circle"
