@@ -63,5 +63,55 @@
       "common_arrows": 66,
       "rare_arrows": 0
     }
+  },
+  "longer_memory": {
+    "combined_past2": {
+      "states": 174,
+      "arrows": 1222,
+      "png": false,
+      "lstar_states": 141,
+      "unfold_lossless": true,
+      "dropped_keys": []
+    },
+    "combined_past3": {
+      "states": 1090,
+      "arrows": 4823,
+      "png": false,
+      "lstar_states": 802,
+      "unfold_lossless": true,
+      "dropped_keys": []
+    },
+    "female_past2": {
+      "states": 22,
+      "arrows": 80,
+      "png": true,
+      "lstar_states": 11,
+      "unfold_lossless": true,
+      "dropped_keys": []
+    },
+    "female_past3": {
+      "states": 82,
+      "arrows": 275,
+      "png": true,
+      "lstar_states": 40,
+      "unfold_lossless": true,
+      "dropped_keys": []
+    },
+    "male_past2": {
+      "states": 85,
+      "arrows": 456,
+      "png": true,
+      "lstar_states": 60,
+      "unfold_lossless": true,
+      "dropped_keys": []
+    },
+    "male_past3": {
+      "states": 417,
+      "arrows": 1609,
+      "png": false,
+      "lstar_states": 295,
+      "unfold_lossless": true,
+      "dropped_keys": []
+    }
   }
 }

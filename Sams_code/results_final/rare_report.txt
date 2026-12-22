@@ -1,0 +1,32 @@
+RARE arrows (real, in the full machine, marginal at both ends) and the behaviours they involve.
+
+== female: 0 rare arrows
+  rarest behaviours: I flee (4 events, 2/30 recordings); E bump left (1102 events, 30/30 recordings); O bump right (1357 events, 29/30 recordings); R head up left (1521 events, 30/30 recordings); U head up right (1701 events, 30/30 recordings)
+
+== male: 8 rare arrows
+  J zig zag -> C: 22 events in 10 recordings; 0.5% of its source's exits, 0.4% of its target's entries
+  F fan -> K lead: 9 events in 4 recordings; 0.1% of its source's exits, 0.5% of its target's entries
+  C -> K lead: 6 events in 2 recordings; 0.1% of its source's exits, 0.3% of its target's entries
+  K lead -> C: 4 events in 2 recordings; 0.2% of its source's exits, 0.1% of its target's entries
+  M bite / chase -> D glue: 4 events in 4 recordings; 0.1% of its source's exits, 0.2% of its target's entries
+  S bore -> K lead: 3 events in 2 recordings; 0.0% of its source's exits, 0.2% of its target's entries
+  K lead -> D glue: 2 events in 2 recordings; 0.1% of its source's exits, 0.1% of its target's entries
+  K lead -> Z: 2 events in 2 recordings; 0.1% of its source's exits, 0.0% of its target's entries
+  rarest behaviours: V creep (38 events, 24/91 recordings); X place (773 events, 64/91 recordings); K lead (1894 events, 20/91 recordings); D glue (2458 events, 78/91 recordings); J zig zag (4588 events, 31/91 recordings)
+
+== combined: 14 rare arrows
+  D glue -> M bite / chase: 23 events in 15 recordings; 0.9% of its source's exits, 0.3% of its target's entries
+  R head up left -> C: 18 events in 10 recordings; 0.6% of its source's exits, 0.4% of its target's entries
+  O bump right -> Z: 15 events in 11 recordings; 0.5% of its source's exits, 0.2% of its target's entries
+  J zig zag -> Z: 14 events in 9 recordings; 0.3% of its source's exits, 0.2% of its target's entries
+  C -> R head up left: 12 events in 6 recordings; 0.2% of its source's exits, 0.4% of its target's entries
+  E bump left -> C: 12 events in 6 recordings; 0.5% of its source's exits, 0.2% of its target's entries
+  K lead -> M bite / chase: 11 events in 8 recordings; 0.6% of its source's exits, 0.2% of its target's entries
+  Z -> O bump right: 9 events in 7 recordings; 0.1% of its source's exits, 0.3% of its target's entries
+  J zig zag -> C: 8 events in 7 recordings; 0.2% of its source's exits, 0.2% of its target's entries
+  O bump right -> E bump left: 8 events in 6 recordings; 0.3% of its source's exits, 0.4% of its target's entries
+  C -> E bump left: 8 events in 6 recordings; 0.2% of its source's exits, 0.4% of its target's entries
+  C -> K lead: 5 events in 2 recordings; 0.1% of its source's exits, 0.3% of its target's entries
+  E bump left -> O bump right: 3 events in 2 recordings; 0.1% of its source's exits, 0.1% of its target's entries
+  M bite / chase -> D glue: 2 events in 2 recordings; 0.0% of its source's exits, 0.1% of its target's entries
+  rarest behaviours: I flee (8 events, 2/91 recordings); V creep (38 events, 24/91 recordings); X place (773 events, 64/91 recordings); K lead (1894 events, 20/91 recordings); E bump left (2204 events, 30/91 recordings)

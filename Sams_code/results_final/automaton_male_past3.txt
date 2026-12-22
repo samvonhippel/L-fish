@@ -1,0 +1,418 @@
+male, last 3 behaviours remembered: 417 states, 1609 arrows; every state is initial
+  after S: S, D, F, J, Z, C, V, M
+  after D: S, D, F, J, Z, C, M
+  after F: S, D, F, J, K, Z, C, V, M
+  after J: S, F, J, K, Z, C, M
+  after K: S, D, F, J, K, Z, V, M
+  after Z: S, D, F, J, Z, C, M
+  after X: S, D, F, Z, X, C
+  after C: S, D, F, J, K, Z, X, C, M
+  after V: S, J
+  after M: S, D, F, J, K, Z, C, M
+  after M S: S, D, F, J, Z, M
+  after M D: J
+  after M F: S, F, J, Z, M
+  after M J: S, F, J, K, Z, C, M
+  after M K: S, D, F, J, K, V, M
+  after M Z: S, F, J, Z, C, M
+  after M C: S, F, J, K, Z, X, C, M
+  after M M: S, D, F, J, K, Z, C, M
+  after M M S: S, D, F, J, M
+  after M M D: J
+  after M M F: S, F, J, M
+  after M M J: S, F, J, K, Z, M
+  after M M K: S, F, J, K, V, M
+  after M M Z: S, F, J, Z, C, M
+  after M M C: S, J, X, C, M
+  after M M M: S, D, F, J, K, Z, C, M
+  after M C S: S, F
+  after M C J: C, M
+  after M C X: F
+  after M C C: S, J, C, M
+  after M C M: M
+  after C M M: J, M
+  after C C S: S, D, F, Z, C
+  after C C J: M
+  after C C C: S, D, F, Z, X, C, M
+  after C C M: C, M
+  after C C D: Z, C
+  after C C F: S, F, C
+  after C C Z: S, D, F, Z, C
+  after C C X: S, D, F, Z, X, C
+  after C X S: S, D, F, Z, C
+  after C X D: S, F, J, Z
+  after C X F: S, F, J
+  after C X Z: S, Z, C
+  after C X X: S
+  after C X C: S, Z, X, C
+  after X C S: S
+  after X C X: S, C
+  after X C C: S, F, X, C
+  after C S S: S, D, F, Z, C
+  after S S S: S, D, F, J, Z, C, M
+  after S S D: S, D, F, J, Z, C, M
+  after S S F: S, D, F, J, Z, C, M
+  after S S Z: S, D, F, Z, C, M
+  after S S C: S, D, F, Z, X, C, M
+  after S C S: S, D, F, Z, C
+  after S C D: S, Z, C
+  after S C F: S, F, C
+  after S C Z: S, D, F, Z, C
+  after S C X: S, D, F, Z, C
+  after S C C: S, D, F, J, Z, X, C
+  after S C M: S
+  after C M S: S, Z
+  after M S S: S, D, F, J, M
+  after M S Z: C
+  after S Z C: S, F, Z, X, C
+  after Z C S: S, D, F, Z, C
+  after Z C F: S, F, Z
+  after Z C Z: S, D, F, Z, C
+  after Z C X: S, D, F, Z, C
+  after Z C C: S, F, Z, X, C
+  after C Z S: S, D, F, Z, C
+  after C Z D: S, Z
+  after C Z F: S, F, C
+  after C Z Z: S, D, F, Z, C
+  after C Z C: S, D, F, Z, X, C
+  after Z C D: S, Z
+  after C D S: S, Z
+  after C D Z: S, Z, C
+  after D Z S: S, D, F, Z, C
+  after D Z Z: S, D, F, Z, C
+  after D Z C: S, D, Z, X, C
+  after Z Z S: S, D, F, Z, C
+  after Z Z D: S, F, J, Z, C
+  after Z Z F: S, F, Z, C
+  after Z Z Z: S, D, F, J, Z, C, M
+  after Z Z C: S, D, F, Z, X, C
+  after Z Z J: J, M
+  after Z Z M: F, Z, M
+  after Z M F: S
+  after Z M Z: S, J, Z
+  after Z M M: S, J, Z, M
+  after M Z S: S, D, F, J, Z, M
+  after M Z J: S, J, M
+  after M Z Z: S, F, J, Z, M
+  after Z J S: S
+  after Z J J: M
+  after Z J M: S, J, Z, M
+  after J M S: S, D, F, J, M
+  after J M J: S, F, J, K, Z, C, M
+  after J M Z: S, J, Z, C, M
+  after J M M: S, F, J, K, Z, C, M
+  after M Z C: S, X
+  after M Z M: M
+  after M J S: S, F, J, M
+  after M J F: S, F, J, M
+  after M J J: S, F, J, K, C, M
+  after M J K: S, F, J, K
+  after M J Z: J, Z, M
+  after M J C: S, J
+  after M J M: S, F, J, K, Z, C, M
+  after J M F: S, F, J, Z, M
+  after J M K: S, D, F, J, K, V, M
+  after J M C: S, J, K, Z, M
+  after M C Z: C
+  after M K S: S, D, F, J
+  after M K D: J
+  after M K F: S, D, F, J, K, V, M
+  after M K J: S, F, J, K, M
+  after M K K: S, F, J, K
+  after M K V: J
+  after M K M: K, M
+  after K M K: J
+  after K M M: K, M
+  after K V J: J, M
+  after V J J: J, M
+  after V J M: J, M
+  after J J J: S, J, K, M
+  after J J M: S, F, J, K, C, M
+  after J J S: S, F
+  after J J K: S, F, J, K
+  after J K S: S, D, F, J, V
+  after J K F: S, D, F, J, V, M
+  after J K J: J, K, M
+  after J K K: S, F, J, K
+  after K K S: S, F, J
+  after K K F: S, D, J
+  after K K J: J, K, M
+  after K K K: S, F, J, K
+  after K J J: S, J, K, M
+  after K J K: S, F, J, K, V, M
+  after K J M: S, J, K, C, M
+  after J K V: J
+  after K F S: S, D, F, J
+  after K F D: F, J
+  after K F J: F, J, K, M
+  after F J F: S, F, J
+  after F J J: S, F, J, K, M
+  after F J K: S, F, J, K
+  after F J M: S, F, J, K, Z, C, M
+  after J J F: S, J, M
+  after J F S: S, F, J
+  after J F J: F, J, M
+  after J F M: M
+  after F M M: S, F, J, K, Z, M
+  after F S S: S, D, F, J, Z, C, V, M
+  after F S F: S, D, F, J, Z, C, M
+  after F S J: S, J, K, Z, M
+  after S J S: S, F, J
+  after S J J: S, F, J, K, M
+  after S J K: S, F, J
+  after S J Z: F
+  after S J M: S, F, J, K, Z, C, M
+  after J Z F: S
+  after Z F S: S, D, F, J, Z, C
+  after F S D: S, D, F, J, Z, C, M
+  after F S Z: S, D, F, Z, C
+  after F S C: S, D, F, J, Z, X, C
+  after S C J: M
+  after C J M: J, C, M
+  after S Z S: S, D, F, Z, C
+  after S Z D: S, D, Z, C
+  after S Z F: S, F, Z, C, M
+  after S Z Z: S, D, F, J, Z, C, M
+  after Z F F: S, F, Z, C, M
+  after Z F Z: S, F, Z
+  after Z F C: S, F, X, C
+  after Z F M: F
+  after F M F: S, F, J, M
+  after M F S: S, F, J, Z, C, M
+  after M F F: S, F, J, M
+  after M F J: S, J, K, M
+  after M F M: S, F, J, M
+  after F M S: S, F
+  after F M J: J, K, M
+  after M S F: S, F, J, Z, M
+  after S F S: S, D, F, J, Z, C, M
+  after S F F: S, D, F, J, Z, C, M
+  after S F J: S, F, J, K, M
+  after S F Z: S, D, F, Z, C, M
+  after S F M: S, F, J, Z, C, M
+  after F M Z: F, Z
+  after M Z F: S, J
+  after F Z S: S, D, F, Z
+  after F Z D: S, Z
+  after F Z F: S, F, Z, C
+  after F Z Z: S, D, F, Z, C
+  after F Z C: S, F, Z, X, C
+  after F Z M: Z
+  after Z D S: S, D, F, Z, C
+  after Z D Z: S, Z, C
+  after D S S: S, D, F, J, Z, C, M
+  after D S D: S, Z, C
+  after D S F: S, D, F, Z, C
+  after D S Z: S, D, F, Z, C
+  after D S C: S, Z, X, C
+  after S F D: S, D, J, Z, C, M
+  after S F C: S, D, F, Z, X, C, M
+  after F C S: S, D, F, Z, C
+  after F C D: S, Z
+  after F C F: S, F, Z, C
+  after F C Z: S, F, Z, C
+  after F C X: S, D, Z, C
+  after F C C: S, F, Z, X, C
+  after C F S: S, D, F, Z, C
+  after C F F: S, F, Z
+  after C F Z: S, F, Z
+  after C F C: S, F, Z, X, C
+  after F F S: S, D, F, J, Z, C, M
+  after F F F: S, F, J, Z, C, M
+  after F F Z: S, F, Z, C
+  after F F J: J, K, M
+  after F F C: S, D, F, Z, X, C
+  after F F M: S, F, J, M
+  after F S M: S, F, J, Z, M
+  after S M S: S, F
+  after S M F: S, J
+  after S M J: K, M
+  after S M Z: S, Z
+  after S M M: S, F, J, C, M
+  after C S D: S, Z, C, M
+  after C S F: S, D, F, J, Z, C
+  after C S Z: S, D, Z, C
+  after C S C: S, Z, X, C
+  after S D S: S, D, F, J, Z, C, M
+  after S D Z: S, D, F, Z, C
+  after S D C: S, F, Z, X, C
+  after S D M: S, F, Z, M
+  after D M S: S, F
+  after D M F: S, F
+  after D M Z: S
+  after D M M: Z, M
+  after D C S: S, D, F, Z, C
+  after D C F: S, F
+  after D C Z: S, D, Z, C
+  after D C X: S, Z, C
+  after D C C: S, Z, X, C
+  after D Z D: S, C
+  after D Z F: S, F
+  after Z D C: S, Z, X, C
+  after D S M: S
+  after F D S: S, D, F
+  after F D J: J, K, M
+  after F D Z: S, F, Z
+  after F D C: S, F, C
+  after F D M: M
+  after D J J: S, J, K, M
+  after D J K: S, F, J
+  after D J M: S, F, J, K, Z, M
+  after S S J: S, J, K, Z, M
+  after S S M: S, F, J, Z, C, M
+  after Z S S: S, D, F, Z, C
+  after Z S D: S, D, F, J, Z, C
+  after Z S F: S, D, F, J, Z, C, V, M
+  after Z S Z: S, D, F, Z, C
+  after S F V: S
+  after F V S: S, J
+  after V S S: S
+  after S D D: S, D, Z, C, M
+  after S D F: S, D, F, Z, C
+  after S D J: S, J, K, Z, C, M
+  after D J S: S, F
+  after J S S: S, F, J, M
+  after J S F: S, J, M
+  after D F S: S, D, F
+  after D F D: S
+  after D F F: S, F
+  after D F Z: Z, C
+  after D F C: F, C
+  after D D S: S, D, F, Z, C
+  after D D D: S, D, C
+  after D D Z: S, Z, C
+  after D D C: S, Z, X, C
+  after F J S: S, F
+  after F F D: J, Z
+  after Z D D: Z, C
+  after Z S C: S, F, Z, X, C
+  after J S J: M
+  after S S V: S
+  after S V S: S
+  after J F F: S, F, J
+  after F D F: S
+  after K S S: S, D, F, J, M
+  after K S F: S, D, F, J, K, M
+  after K S J: S, J, K, M
+  after K F F: S, D, J
+  after K F V: S, J
+  after K F M: J, K, M
+  after F M K: J
+  after F V J: K
+  after K S D: J
+  after K J S: F
+  after K F K: S, F
+  after M F Z: F, Z
+  after J C S: S, F
+  after J C J: J, M
+  after C J J: J
+  after J Z J: K, M
+  after J Z Z: Z
+  after J Z M: J, M
+  after Z M J: M
+  after J J C: J
+  after M S D: J, Z
+  after M S J: S, J, M
+  after M S M: M
+  after Z S J: J, M
+  after Z S M: Z
+  after Z D F: Z
+  after Z D J: M
+  after C D C: S, C
+  after S Z M: S
+  after Z M S: S
+  after X X S: S
+  after X S S: S, D, F, Z, C
+  after X Z S: S
+  after X Z Z: S, D, Z
+  after X Z C: X
+  after X F S: S, F
+  after X F J: M
+  after X D S: S
+  after X D J: M
+  after X D Z: S, Z, C
+  after X S D: S, D, Z, C
+  after X S F: S, F, Z, C
+  after X S Z: S, Z, C
+  after X S C: S, F, Z, X, C
+  after M D J: M
+  after M C F: J
+  after V S: S, J
+  after V J: J, K, M
+  after C S: S, D, F, Z, C
+  after C D: S, Z, C
+  after C F: S, D, F, J, Z, C
+  after C J: F, J, K, C, M
+  after C K: J
+  after C Z: S, D, F, Z, C
+  after C X: S, D, F, Z, X, C
+  after C C: S, D, F, J, Z, X, C, M
+  after C M: S, J, C, M
+  after C M J: M
+  after C K J: J
+  after C J F: S
+  after C J K: F
+  after C F D: S
+  after X S: S, D, F, Z, C
+  after X D: S, F, J, Z
+  after X F: S, F, J
+  after X Z: S, Z, C
+  after X X: S
+  after X C: S, Z, X, C
+  after Z S: S, D, F, J, Z, C, M
+  after Z D: S, D, F, J, Z, C
+  after Z F: S, F, J, Z, C, M
+  after Z J: S, J, K, Z, M
+  after Z Z: S, D, F, J, Z, C, M
+  after Z C: S, D, F, Z, X, C
+  after Z M: S, F, J, Z, C, M
+  after Z M C: C
+  after Z J Z: J
+  after K S: S, D, F, J, V
+  after K D: J
+  after K F: S, D, F, J, K, V, M
+  after K J: S, F, J, K, M
+  after K K: S, F, J, K
+  after K Z: Z
+  after K V: J
+  after K M: K, M
+  after K Z Z: J
+  after J S: S, F, J, M
+  after J F: S, F, J, M
+  after J J: S, F, J, K, C, M
+  after J K: S, F, J, K, V, M
+  after J Z: S, F, J, Z, M
+  after J C: S, J
+  after J M: S, F, J, K, Z, C, M
+  after J Z S: F
+  after F S: S, D, F, J, Z, C, V, M
+  after F D: S, D, F, J, Z, C, M
+  after F F: S, D, F, J, Z, C, M
+  after F J: S, F, J, K, C, M
+  after F K: S, F
+  after F Z: S, D, F, J, Z, C, M
+  after F C: S, D, F, Z, X, C, M
+  after F V: S, J
+  after F M: S, F, J, K, Z, C, M
+  after F Z J: M
+  after F J C: J
+  after F S V: S
+  after D S: S, D, F, J, Z, C, M
+  after D D: S, D, F, J, Z, C, M
+  after D F: S, D, F, J, Z, C
+  after D J: S, J, K, Z, C, M
+  after D Z: S, D, F, Z, C
+  after D C: S, F, Z, X, C
+  after D M: S, F, Z, M
+  after D F J: M
+  after D D F: S
+  after D D J: M
+  after S S: S, D, F, J, Z, C, V, M
+  after S D: S, D, F, J, Z, C, M
+  after S F: S, D, F, J, K, Z, C, V, M
+  after S J: S, F, J, K, Z, M
+  after S Z: S, D, F, Z, C, M
+  after S C: S, D, F, J, Z, X, C, M
+  after S V: S
+  after S M: S, F, J, Z, C, M
+  after S J F: S

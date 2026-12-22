@@ -1,0 +1,86 @@
+male, last 2 behaviours remembered: 85 states, 456 arrows; every state is initial
+  after S: S, D, F, J, K, Z, C, V, M
+  after D: S, D, F, J, Z, C, V, M
+  after F: S, D, F, J, K, Z, C, V, M
+  after J: S, F, J, K, Z, C, M
+  after K: S, D, F, J, K, Z, C, V, M
+  after Z: S, D, F, J, Z, C, M
+  after X: S, D, F, Z, X, C
+  after C: S, D, F, J, K, Z, X, C, M
+  after V: S, J
+  after M: S, D, F, J, K, Z, C, M
+  after M S: S, D, F, J, Z, C, M
+  after M D: J
+  after M F: S, F, J, Z, M
+  after M J: S, F, J, K, Z, C, M
+  after M K: S, D, F, J, K, C, V, M
+  after M Z: S, D, F, J, Z, C, M
+  after M C: S, F, J, K, Z, X, C, M
+  after M M: S, D, F, J, K, Z, C, M
+  after C S: S, D, F, Z, C
+  after C F: S, D, F, J, Z, C
+  after C J: F, J, K, C, M
+  after C K: J
+  after C Z: S, D, F, Z, C, M
+  after C X: S, D, F, Z, X, C
+  after C C: S, D, F, J, Z, X, C, M
+  after C M: S, J, Z, C, M
+  after C D: S, Z, C
+  after D S: S, D, F, J, Z, C, M
+  after D Z: S, D, F, Z, C, M
+  after D C: S, F, Z, X, C
+  after Z S: S, D, F, J, Z, C, M
+  after Z D: S, D, F, J, Z, C
+  after Z F: S, F, J, Z, C, M
+  after Z Z: S, D, F, J, Z, C, M
+  after Z C: S, D, F, Z, X, C
+  after Z M: S, F, J, Z, C, M
+  after Z J: S, J, K, Z, M
+  after J S: S, F, J, M
+  after J J: S, F, J, K, Z, C, M
+  after J K: S, F, J, K, V, M
+  after J Z: S, F, J, Z, M
+  after J M: S, F, J, K, Z, C, M
+  after K S: S, D, F, J, V
+  after K F: S, D, F, J, K, V, M
+  after K J: S, F, J, K, M
+  after K K: S, F, J, K
+  after K V: S, J
+  after K M: S, J, K, M
+  after V S: S, J
+  after V J: J, K, M
+  after S S: S, D, F, J, Z, C, V, M
+  after S J: S, F, J, K, Z, M
+  after J F: S, F, J, M
+  after F S: S, D, F, J, Z, C, V, M
+  after F F: S, D, F, J, Z, C, M
+  after F J: S, F, J, K, Z, C, M
+  after F M: S, F, J, K, Z, C, M
+  after J C: S, J
+  after F D: S, D, F, J, Z, C, V, M
+  after F Z: S, D, F, J, Z, C, M
+  after F C: S, D, F, Z, X, C, M
+  after D D: S, D, F, J, Z, C, M
+  after D F: S, D, F, J, Z, C
+  after D J: S, J, K, Z, C, M
+  after D V: S
+  after D M: S, F, Z, M
+  after S D: S, D, F, J, Z, C, M
+  after S F: S, D, F, J, K, Z, C, V, M
+  after S Z: S, D, F, Z, C, M
+  after S C: S, D, F, J, Z, X, C, M
+  after S V: S
+  after S M: S, F, J, K, Z, C, M
+  after F K: S, F
+  after F V: S, J
+  after X S: S, D, F, Z, C, M
+  after X D: S, F, J, Z
+  after X F: S, F, J
+  after X Z: S, Z, C
+  after X X: S
+  after X C: S, Z, X, C
+  after K D: J
+  after K C: S
+  after C S: S, J
+  after K Z: Z
+  after S K: S
