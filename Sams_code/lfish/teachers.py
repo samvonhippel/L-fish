@@ -91,15 +91,16 @@ class WindowTeacher:
         occ: Counter = Counter()          # occurrences of every n-gram, n <= window
         sup: Counter = Counter()          # number of distinct recordings containing it
         total = 0
-        for t in traces:
+        by_group = defaultdict(set)       # evidence is counted per INDEPENDENT recording (trial / animal), not per trace:
+        for t in traces:                  # a trial has a left-male and a right-male trace that share one female
             s = t.symbols
             total += len(s)
-            seen = set()
             for n in range(1, window + 1):
                 for i in range(len(s) - n + 1):
                     g = s[i:i + n]
                     occ[g] += 1
-                    seen.add(g)
+                    by_group[t.group].add(g)
+        for seen in by_group.values():
             sup.update(seen)
         # ---- NOISE CLEANING: decide which windows (n-grams) count as real behaviour ----------
         # Three filters, all relative to how often things happen so rare-but-real behaviours

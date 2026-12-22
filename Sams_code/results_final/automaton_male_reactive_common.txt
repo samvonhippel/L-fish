@@ -1,4 +1,4 @@
-male reacting (common arrows only) (ongoing partner input): 61 own-behaviour arrows, 211 (own, partner, next) triples
+male reacting (common arrows only) (ongoing partner input): 61 own-behaviour arrows, 209 (own, partner, next) triples
   S -> S  P=0.36  when partner's input is: E,O,R,U,idle
   S -> D  P=0.07  when partner's input is: E,O,R,U,idle
   S -> F  P=0.40  when partner's input is: E,O,R,U,idle

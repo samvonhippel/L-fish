@@ -1,4 +1,4 @@
-female reacting (common arrows only) (latest partner input): 17 own-behaviour arrows, 138 (own, partner, next) triples
+female reacting (common arrows only) (latest partner input): 17 own-behaviour arrows, 136 (own, partner, next) triples
   E -> E  P=0.42  when partner's input is: C,D,F,J,K,M,S,V,Z
   E -> R  P=0.40  when partner's input is: C,D,F,J,K,M,S,V,Z
   E -> U  P=0.16  when partner's input is: C,D,F,J,K,M,S,Z
@@ -15,4 +15,4 @@ female reacting (common arrows only) (latest partner input): 17 own-behaviour ar
   O -> E  P=0.01  when partner's input is: J,M
   O -> R  P=0.10  when partner's input is: F,J,K,M,S,V,Z
   O -> U  P=0.46  when partner's input is: C,D,F,J,K,M,S,V,Z
-  O -> O  P=0.42  when partner's input is: C,D,F,J,K,M,S,V,Z
+  O -> O  P=0.43  when partner's input is: C,D,F,J,K,M,S,V,Z

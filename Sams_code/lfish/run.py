@@ -45,6 +45,16 @@ def main(argv=None):
     print(f"{len(sessions)} unique sessions ({sum(len(v) for v in dups.values())} duplicate files ignored), "
           f"{len(traces)} traces, {sum(len(t) for t in traces)} events, {len(alphabet_of(traces))} behaviours")
 
+    # What went into the machines, and what was left out and why (nothing is silent).
+    from .traces import EXCLUDED_KEYS
+    json.dump({"files_found": len(sessions) + sum(len(v) for v in dups.values()), "unique_sessions": len(sessions),
+               "traces": {"all": len(traces), "joint": sum(t.kind == "joint" for t in traces), "solo": sum(t.kind == "solo" for t in traces)},
+               "events": {"all": sum(len(t) for t in traces)},
+               "alphabet": sorted(alphabet_of(traces)),
+               "excluded_key_presses": [{"role": r, "key": k, "events_left_out": n, "reason": EXCLUDED_KEYS.get((r, k), "outside the role's repertoire")}
+                                        for (r, k), n in sorted(rep.dropped_off_repertoire.items())],
+               "replicate_files_set_aside": rep.replicate_sessions, "unpaired_files": rep.unpaired},
+              open(os.path.join(a.out, "data_summary.json"), "w"), indent=2)
     info = {}
     for name, m in build_three(traces).items():
         write_machine(name, m, a.out)

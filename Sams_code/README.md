@@ -32,8 +32,8 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `run.py` | command line |
 
 Noise rule, chosen by cross-validation on held-out trials (`calibration/cutoff_study.py`, ~2 min):
-FULL machine (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 recordings (any cutoff on its share of
-traffic made held-out prediction worse). COMMON machine (`DEFAULT_COMMON`, cover 0.99): per source node, keep its commonest
+FULL machine (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 INDEPENDENT recordings (a trial counts once: its left-male and right-male traces share one female; any cutoff on its share of
+traffic made held-out prediction worse). Male key 22 (the female's flee key in a male file, 10 stray presses) is left out and listed in `data_summary.json` (`traces.EXCLUDED_KEYS`). COMMON machine (`DEFAULT_COMMON`, cover 0.99): per source node, keep its commonest
 exits until they account for 99% of the node's departures. RARE arrows are the exits left over (in the full machine, not
 the common one); rarity is judged against the node's own exits, never against the total number of transitions. Pictures draw common
 arrows solid and rare arrows faint. In the reactive machines a node is (own last behaviour, partner's input). Tests: `python -m pytest tests`.

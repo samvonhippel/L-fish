@@ -65,12 +65,19 @@ DEFAULT_COMMON = dict(DEFAULT, cover=COMMON_COVER)
 
 
 def project(traces: Sequence[Trace], role: str) -> List[Trace]:
-    """Keep only one animal's keystrokes ('F' or 'M') of every recording."""
-    out = []
+    """Keep only one animal's keystrokes ('F' or 'M') of every recording.
+    A trial has a left-male and a right-male trace that share ONE female, so the female's stream is
+    kept once per trial (otherwise every female event would be counted twice)."""
+    out, seen_f = [], set()
     for t in traces:
         keep = [i for i, s in enumerate(t.symbols) if s[0] == role]
         if len(keep) >= 2:
-            out.append(Trace(t.id, t.group, t.kind, tuple(t.symbols[i] for i in keep),
+            syms = tuple(t.symbols[i] for i in keep)
+            if role == "F":
+                if (t.group, syms) in seen_f:
+                    continue
+                seen_f.add((t.group, syms))
+            out.append(Trace(t.id, t.group, t.kind, syms,
                              tuple(t.times[i] for i in keep), t.source_files))
     return out
 

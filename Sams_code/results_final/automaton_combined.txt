@@ -1,16 +1,15 @@
-combined: 16 states (one per keystroke); every state is initial
+combined: 15 states (one per keystroke); every state is initial
   after E (F:k17): E, R, U, O*, S, D, F, J, K, Z, C*, V*, M
   after R (F:k18): E, R, U, O, S, D, F, J, K, Z, C*, V*, M
   after U (F:k21): E, R, U, I*, O, S, D*, F, J, K, Z, C, V*, M
   after I (F:k22): J
   after O (F:k23): E*, R, U, O, S, D, F, J, K, Z*, C, V*, M
-  after I (M:k22): F
   after S (M:k30): E, R, U, O*, S, D, F, J, Z, C, V*, M*
   after D (M:k31): E, R, U, O, S, D, F, J, Z, C, M*
   after F (M:k32): E, R, U, O, S, D, F, J, Z, C, V*, M
   after J (M:k35): E, R, U, O, S, F, J, K, Z*, C*, M
   after K (M:k36): E, R, U, O, S, F, J, K, V*, M*
-  after Z (M:k43): E*, R, U, O*, I*, S, D, F, J*, Z, C, M
+  after Z (M:k43): E*, R, U, O*, S, D, F, J*, Z, C, M
   after X (M:k44): S, D, F, Z, X, C
   after C (M:k45): E*, R*, U, O*, S, D, F, J, K*, Z, X, C, M
   after V (M:k46): E, R, U, O, S, J

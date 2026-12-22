@@ -84,7 +84,7 @@ def learn_triples(traces: Sequence[Trace], role: str, min_support: int, min_prob
         for a, i, b in io_events(t, role, mode):
             src[(a, i)] += 1
             c[(a, i, b)] += 1
-            sup[(a, i, b)].add(k)
+            sup[(a, i, b)].add(t.group)      # independent recordings = trials, not left/right traces
             arr[(i, b)] += 1
     allowed = set()
     for (a, i, b), n in c.items():

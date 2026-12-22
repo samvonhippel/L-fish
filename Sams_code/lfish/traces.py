@@ -51,6 +51,12 @@ class Trace:
         return len(self.symbols)
 
 
+# Key presses deliberately left out of the machines, with the reason.  They are counted in the
+# BuildReport (dropped_off_repertoire -> results_final/data_summary.json), never silently removed.
+EXCLUDED_KEYS = {("M", "k22"): "key 22 in a male's file is the female's flee key: 10 events in 3 recordings, "
+                            "8 of them in one trial; read as stray presses, not a male behaviour"}
+
+
 @dataclass
 # Counters describing what build_traces dropped or merged, so nothing is silent.
 class BuildReport:
@@ -91,7 +97,7 @@ def _events(s: Session, role: str, rep: set, merge_gap_s: float, report: BuildRe
     ivs = sorted(s.intervals, key=lambda i: (i.start, i.end))
     kept = []
     for iv in ivs:
-        if iv.key not in rep:
+        if iv.key not in rep or (role, iv.key) in EXCLUDED_KEYS:
             report.dropped_off_repertoire[(role, iv.key)] += 1
             continue
         kept.append(iv)

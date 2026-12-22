@@ -1,5 +1,4 @@
-male_common: 11 states (one per keystroke); every state is initial
-  after I (M:k22): F
+male_common: 10 states (one per keystroke); every state is initial
   after S (M:k30): S, D, F, J, Z, C
   after D (M:k31): S, D, F, J, Z, C, M
   after F (M:k32): S, D, F, J, Z, C, M
