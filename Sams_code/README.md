@@ -36,3 +36,9 @@ independent recordings, observer slips do not; see `extras/rescue_sweep.py`). Te
 ## Everything else (`extras/`)
 Not needed to run the tool: Alergia cross-check, parameter sweep, synthetic benchmark, noise-rule study,
 independent-composition comparison, earlier results. See `extras/README.md`.
+
+## Layout of this folder (the only part of the repo we add)
+- `lfish/`, `extras/`, `tests/`, `run.sh` : the code. It reads the supplied recordings from the repo root (`--root`, default two levels up), which is the material we were given and which is not changed.
+- `results_final/` : the current machines (txt, json, dot, png).
+- `docs/L-star_and_the_L-fish_program.docx` : the write-up (what L* is, how we used it, the program, comparison with earlier stickleback models).
+- `ethograms_redone_2026-12.pdf` : the redone ethograms the behaviour names come from.
