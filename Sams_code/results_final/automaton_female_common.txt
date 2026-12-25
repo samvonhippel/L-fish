@@ -1,6 +1,6 @@
 female_common: 5 states (one per keystroke); every state is initial
-  after E (F:k17): R, U, O
-  after R (F:k18): E, U, O
-  after U (F:k21): E, R, I, O
-  after I (F:k22): O
-  after O (F:k23): E, R, U
+  after E (F:k17): R 68.8%, U 27.9%, O 3.3%
+  after R (F:k18): E 59.0%, U 36.5%, O 4.5%
+  after U (F:k21): E 4.8%, R 32.9%, I 0.3%, O 62.0%
+  after I (F:k22): O 50.0%
+  after O (F:k23): E 2.3%, R 18.3%, U 79.4%

@@ -30,85 +30,99 @@
    "F:k17",
    "F:k18",
    "F:k18",
-   "common"
+   "common",
+   0.6877
   ],
   [
    "F:k17",
    "F:k21",
    "F:k21",
-   "common"
+   "common",
+   0.2792
   ],
   [
    "F:k17",
    "F:k23",
    "F:k23",
-   "common"
+   "common",
+   0.0331
   ],
   [
    "F:k18",
    "F:k17",
    "F:k17",
-   "common"
+   "common",
+   0.5897
   ],
   [
    "F:k18",
    "F:k21",
    "F:k21",
-   "common"
+   "common",
+   0.3652
   ],
   [
    "F:k18",
    "F:k23",
    "F:k23",
-   "common"
+   "common",
+   0.0451
   ],
   [
    "F:k21",
    "F:k17",
    "F:k17",
-   "common"
+   "common",
+   0.048
   ],
   [
    "F:k21",
    "F:k18",
    "F:k18",
-   "common"
+   "common",
+   0.329
   ],
   [
    "F:k21",
    "F:k22",
    "F:k22",
-   "common"
+   "common",
+   0.0035
   ],
   [
    "F:k21",
    "F:k23",
    "F:k23",
-   "common"
+   "common",
+   0.6195
   ],
   [
    "F:k22",
    "F:k23",
    "F:k23",
-   "common"
+   "common",
+   0.5
   ],
   [
    "F:k23",
    "F:k17",
    "F:k17",
-   "common"
+   "common",
+   0.0232
   ],
   [
    "F:k23",
    "F:k18",
    "F:k18",
-   "common"
+   "common",
+   0.1832
   ],
   [
    "F:k23",
    "F:k21",
    "F:k21",
-   "common"
+   "common",
+   0.7935
   ]
  ]
 }

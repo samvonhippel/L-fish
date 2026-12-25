@@ -165,7 +165,7 @@ def build_three(traces: Sequence[Trace], params: dict = DEFAULT) -> Dict[str, di
         machine, result, teacher, learner = learn_machine(tr, params)
         common = learn_machine(tr, {**params, "cover": COMMON_COVER})[0]
         ref = window_reference(teacher)
-        out[name] = {"dfa": machine, "common_dfa": common, "rare": arrows_of(machine) - arrows_of(common), "teacher": teacher, "n_traces": len(tr), "n_events": sum(len(t) for t in tr),
+        out[name] = {"dfa": machine, "common_dfa": common, "rare": arrows_of(machine) - arrows_of(common), "teacher": teacher, "traces": tr, "n_traces": len(tr), "n_events": sum(len(t) for t in tr),
                      "lstar_states": result.trimmed().minimized().n_states,
                      "membership_queries": learner.n_membership, "equivalence_queries": learner.n_equivalence,
                      # safety checks: unfolding changed nothing, and L* matches the direct construction
@@ -223,12 +223,26 @@ def to_dot(dfa: DFA, title: str = "", rare: set = frozenset()) -> str:
 def write_machine(name: str, m: dict, out_dir: str) -> None:
     """Writes the FULL machine as automaton_<name>.* (rare arrows faint) and the COMMON machine as
     automaton_<name>_common.* (no rare arrows)."""
-    _write_one(name, m["dfa"], out_dir, m.get("rare", set()))
+    prob = transition_shares(m["traces"]) if "traces" in m else {}
+    _write_one(name, m["dfa"], out_dir, m.get("rare", set()), prob)
     if "common_dfa" in m:
-        _write_one(name + "_common", m["common_dfa"], out_dir, set())
+        _write_one(name + "_common", m["common_dfa"], out_dir, set(), prob)
 
 
-def _write_one(name: str, dfa, out_dir: str, rare: set) -> None:
+def transition_shares(traces: Sequence[Trace]) -> dict:
+    """{(a, b): share of the departures from a that go to b}, counted over every consecutive pair in the
+    recordings (events, so a long recording weighs more).  Written to the txt and json files only;
+    the pictures stay plain automata."""
+    from collections import Counter
+    c, tot = Counter(), Counter()
+    for t in traces:
+        for a, b in zip(t.symbols, t.symbols[1:]):
+            c[(a, b)] += 1; tot[a] += 1
+    return {k: v / tot[k[0]] for k, v in c.items()}
+
+
+def _write_one(name: str, dfa, out_dir: str, rare: set, prob: dict = None) -> None:
+    prob = prob or {}
     import os
     base = os.path.join(out_dir, f"automaton_{name}")
     note = "  (faint arrows: real but rare)" if rare else ""
@@ -239,13 +253,14 @@ def _write_one(name: str, dfa, out_dir: str, rare: set) -> None:
     lines = [f"{name}: {dfa.n_states - 1} states (one per keystroke); every state is initial"]
     for q in sorted(set(q for q, _ in dfa.delta) - {0}):
         lines.append(f"  after {key_letter(names[q])} ({names[q]}): " + ", ".join(
-            key_letter(a) + ("*" if (names[q], a) in rare else "") for (s, a) in sorted(dfa.delta) if s == q))
+            key_letter(a) + ("*" if (names[q], a) in rare else "") + (f" {100 * prob[(names[q], a)]:.1f}%" if (names[q], a) in prob else "")
+            for (s, a) in sorted(dfa.delta) if s == q))
     if rare:
         lines.append("  * = real but rare arrow (not in the common machine)")
     open(base + ".txt", "w").write("\n".join(lines))
     json.dump({"states": {str(k): v for k, v in names.items()},
                "key_letters": {str(k): v for k, v in KEY_LETTERS.items()},
-               "transitions": [[names[q], a, names[r], "rare" if (names[q], a) in rare else "common"]
+               "transitions": [[names[q], a, names[r], "rare" if (names[q], a) in rare else "common", round(prob.get((names[q], a), 0.0), 4)]
                                for (q, a), r in sorted(dfa.delta.items()) if q != 0]},
               open(base + ".json", "w"), indent=1)
     if shutil.which("dot"):
