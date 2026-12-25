@@ -51,9 +51,8 @@ class Trace:
         return len(self.symbols)
 
 
-# Coding-control keys (space bar = error, Shift R / Shift L = which male, for manual corrections): never behaviours.
-CONTROL_KEYS = {"k56": "space bar = coding error", "k53": "Shift R = right male (manual correction marker)",
-                "k41": "Shift L = left male (manual correction marker)"}
+# Coding-control keys (space bar = error, Shift L / Shift R = which male): never behaviours; read from ethogram.csv.
+from .ethogram import CONTROL_KEYS
 
 # Key presses deliberately left out of the machines, with the reason.  They are counted in the
 # BuildReport (dropped_off_repertoire -> results_final/data_summary.json), never silently removed.
@@ -69,7 +68,6 @@ class BuildReport:
     dropped_off_repertoire: Counter = field(default_factory=Counter)   # (role, key) -> events
     merged_repeats: int = 0
     male_without_female_file: List[str] = field(default_factory=list)   # males in the courtship folder with no female file (kept as solo traces)
-    recoded_sessions: List[str] = field(default_factory=list)           # header says "2nd time coding": the same tape coded again
     collapsed_repeats: int = 0                                          # repeated presses of one animal's same key folded into one bout
     unpaired: List[str] = field(default_factory=list)
 
@@ -159,7 +157,6 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
                  ) -> Tuple[List[Trace], BuildReport]:
     """lag_s shifts the female clock relative to the male's (sensitivity analysis)."""
     report = BuildReport(n_sessions=len(sessions))
-    report.recoded_sessions = [x.name for x in sessions if any(w in x.header.lower() for w in ("2nd time coding", "second coding"))]
     rep = repertoire(sessions, min_file_share)
     traces: List[Trace] = []
 
@@ -189,9 +186,7 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
                         ev = collapse_per_animal(ev, report)
                     sy = tuple(a for _, a, _ in ev); tm = tuple(t for t, _, _ in ev)
                     if len(sy) >= min_len:           # still data: keep it as a solo trace
-                        # Own id and group per FILE (not per header key): files whose header has no parseable
-                        # date/window would otherwise all share one id.  For now every recording is treated as
-                        # independent, although some may be the same tape coded twice (see recoded_sessions).
+                        # Own id and group per FILE (not per header key): every file is a separate event.
                         sid = f"{tid}:{side}:alone:{m.name}"
                         traces.append(Trace(sid, sid, "solo", sy, tm, (m.name,)))
                     continue
@@ -216,8 +211,10 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
         syms = tuple(a for _, a, _ in ev)
         times = tuple(t for t, _, _ in ev)
         if len(syms) >= min_len:
-            grp = f"{s.phase}:tank{s.meta.get('tank')}:{s.meta.get('male_side')}:trial{s.meta.get('trial')}"
-            traces.append(Trace(f"{s.phase}:{s.name}", grp, "solo", syms, times, (s.name,)))
+            # Every male-alone file is its own independent event (a different tank or room or day): its group is
+            # the file itself, so each file counts once as evidence and is never split between train and test.
+            gid = f"{s.phase}:{s.name}"
+            traces.append(Trace(gid, gid, "solo", syms, times, (s.name,)))
     report.n_traces = len(traces)
     return traces, report
 

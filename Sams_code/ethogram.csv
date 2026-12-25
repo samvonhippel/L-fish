@@ -1,0 +1,21 @@
+role,event,key,behaviour,note
+F,17,E,bump left,
+F,18,R,head up left,
+F,21,U,head up right,
+F,22,I,flee,
+F,23,O,bump right,
+M,22,I,flee,"the female's flee key pressed in a male's file; rare (3 bouts in 3 recordings)"
+M,30,S,bore,
+M,31,D,glue,
+M,32,F,fan,
+M,35,J,zig zag,
+M,36,K,lead,
+M,43,Z,dig,
+M,44,X,place material,
+M,45,C,bring material,
+M,46,V,creep,
+M,47,B,bite,"never occurs in the recordings"
+M,50,M,chase,"event 50 is read as the M key; to be confirmed by Dr. von Hippel"
+control,41,Shift L,left male,"manual correction marker; never a behaviour; none occurs"
+control,53,Shift R,right male,"manual correction marker; never a behaviour; none occurs"
+control,56,Space bar,coding error,"never a behaviour; none occurs"

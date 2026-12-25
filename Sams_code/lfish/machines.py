@@ -30,25 +30,11 @@ from .lstar import LStar
 from .teachers import WindowTeacher
 from .traces import Trace, alphabet_of
 
-# CPR event number -> the letter printed on the key the observer pressed, as used in the redone
-# ethograms (ethograms_all.pdf, Dec 2026).  The event number is the DOS AT scan code MINUS ONE
-# (e.g. event 17 is the E key, not W): checked against session 1 (F1T164.CPR), whose event counts
-# 4/17/12/1/9 match the ethogram's E/R/U/I/O bouts.  Unknown numbers fall back to the number.
-# Event 50 is read as the M key (the ethograms label it ",/M"); the data contain no event 47 (B, bite)
-# and no event 49, so event 50 is the only key for chase / bite.
-KEY_LETTERS = {17: "E", 18: "R", 21: "U", 22: "I", 23: "O",
-               30: "S", 31: "D", 32: "F", 35: "J", 36: "K",
-               43: "Z", 44: "X", 45: "C", 46: "V", 47: "B", 50: "M"}
-
-# Behaviour names, by key letter: the full key list confirmed by Dr. von Hippel's e-mail of 25 Dec 2026 (after
-# re-watching the video and checking his dissertation).  Females: E bump left, R head up left, U head up right,
-# I flee, O bump right.  Males: J zig zagging, B biting, K leading, V creeping through, F fanning, D gluing,
-# S boring, Z digging, C bringing material, X placing material, M chase.  (B never occurs in our recordings.)
-# Male event 22 = I = flee occurs 10 times in male files (kept; see traces.EXCLUDED_KEYS).
-BEHAVIOUR_NAMES = {"E": "bump left", "R": "head up left", "U": "head up right", "I": "flee", "O": "bump right",
-                   "S": "bore", "D": "glue", "F": "fan", "J": "zig zag", "K": "lead",
-                   "Z": "dig", "C": "bring material", "X": "place material", "V": "creep",
-                   "B": "bite", "M": "chase"}
+# Key letters and behaviour names are NOT defined here: they are read from ethogram.csv (see ethogram.py), so the
+# machines, pictures, reports and ethogram plots always agree.  The CPR event number is the keyboard scan code
+# MINUS ONE (event 17 is the E key); checked against session 1 (F1T164.CPR), whose event counts 4/17/12/1/9 match
+# the E/R/U/I/O bouts.  Unknown numbers fall back to the number.
+from .ethogram import KEY_LETTERS, BEHAVIOUR_NAMES
 
 FEMALE_COLOR, MALE_COLOR = "#1f6fb2", "#d1603d"
 # Arrows that are real but RARE are drawn faint (same hue, low opacity); common arrows are drawn solid.

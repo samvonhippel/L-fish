@@ -24,7 +24,7 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `automata.py` | DFA, minimisation, equivalence, scoring helpers |
 | `machines.py` | the own-order machines, one-state-per-keystroke unfolding, key letters, drawing |
 | `rare.py` | rare-arrow report |
-| `replicates.py` | finds recordings that look like the same tape coded more than once |
+| `ethogram.py`, `ethograms.py` | the ethogram table (`ethogram.csv`) and one ethogram page per recording |
 | `run.py` | command line |
 
 ## Self-loops are removed for now
@@ -41,8 +41,8 @@ arrows solid and rare arrows faint. Tests: `python -m pytest tests`.
 - `lfish/`, `tests/`, `run.sh` : the code. It reads the supplied recordings from the repo root (`--root`, default two levels up), which is the material we were given and which is not changed.
 - `results_final/` : the current machines (txt, json, dot, png): full and `_common` versions of each.
 - `calibration/cutoff_study.py` : the cross-validation that chose the noise rule.
+- `ethogram.csv` : key numbers and letters, behaviour names, control keys (the single source of labels).
 - `docs/L-star_and_the_L-fish_program.docx` : the write-up (what L* is, how we used it, the program, comparison with earlier stickleback models).
-- `ethograms_redone_2026-12.pdf` : the redone ethograms the behaviour names come from.
 
 ## Rare-arrow report
 
@@ -56,12 +56,12 @@ Z dig, C bring material, X place material, M chase, B bite (B never occurs in th
 Space bar (error), Shift R and Shift L (which male) are control keys (`traces.CONTROL_KEYS`): dropped, counted in `data_summary.json`, never states.
 
 
-## Replicate recordings (assumption for now)
+## Independent events
 
-Every recording is treated as independent evidence, although some are the same tape coded more than once. `lfish/replicates.py`
-compares the CONTENT of male files (same key within 1 s at one clock offset) and writes `results_final/replicate_report.txt`.
-It finds 7 pairs (match 0.74-0.97): the three files whose headers say "second coding" (`LT1D1#2`, `LT1D2#2`, `RT1D1#2` with their first codings),
-`FVH2-16R` and `FVHR151S` ("2nd time coding"), and the 1994 "fvh" files, which are re-codings of the 1993 tank 5 precourtship files
-(`FVH2-16R`, `FVHR151S` ~ `RT562151`; `FL62151` ~ `LT562151`). Clock offsets differ from pair to pair (4.5 to 20 s).
-Matches of 0.74-0.97 mean two observers coding one tape agree on 74-97% of events, which is a rough measure of coding error.
-Other repeats or simultaneous tanks that the content test misses may remain. The pairs are not merged; a confirmed list from Dr. von Hippel would let them be grouped.
+Every recording is treated as its own independent event (a different tank, room or day): a courtship trial (female + left male + right male) counts once, and every male-alone file counts once. Evidence counts, the cross-validation folds and the "rare" shares are all per event, so there are 267 independent male units (30 trials + 237 male-alone files). Some files have similar key patterns or headers that say "second coding"; they are kept as separate events.
+Files of one male on different days are therefore treated as independent, which may make held-out scores slightly optimistic.
+
+## Ethograms and labels
+
+`ethogram.csv` is the one table of key numbers, key letters, behaviour names and control keys; the machines, pictures, reports and ethogram plots all read it (`lfish/ethogram.py`). Change a name there and re-run.
+`./run.sh --ethograms` (or `python -m lfish.ethograms`) writes `results_final/ethograms.pdf`: one page per recording (330), each key a row of bars labelled `[key] behaviour`, blue = female, orange = male.

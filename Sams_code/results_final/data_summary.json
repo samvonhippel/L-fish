@@ -33,49 +33,6 @@
     "FVH2-16R.CPR",
     "FVHR151S.CPR"
   ],
-  "possible_replicate_pairs": [
-    [
-      "RT1D1#2.CPR",
-      "RT1D164.CPR",
-      0.97
-    ],
-    [
-      "FVH2-16R.CPR",
-      "FVHR151S.CPR",
-      0.91
-    ],
-    [
-      "LT1D2#2.CPR",
-      "LT1D265.CPR",
-      0.88
-    ],
-    [
-      "FVHR151S.CPR",
-      "RT562151.CPR",
-      0.87
-    ],
-    [
-      "LT1D1#2.CPR",
-      "LT1D164.CPR",
-      0.87
-    ],
-    [
-      "FL62151.CPR",
-      "LT562151.CPR",
-      0.75
-    ],
-    [
-      "FVH2-16R.CPR",
-      "RT562151.CPR",
-      0.74
-    ]
-  ],
-  "header_says_recoded": [
-    "FVHR151S.CPR",
-    "LT1D1#2.CPR",
-    "LT1D2#2.CPR",
-    "RT1D1#2.CPR"
-  ],
   "unpaired_files": [],
   "self_loops": {
     "removed": true,

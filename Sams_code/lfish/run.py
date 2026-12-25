@@ -35,6 +35,7 @@ def main(argv=None):
     ap.add_argument("--out", default=os.path.join(here, "..", "results_final"))
     ap.add_argument("--merge-gap", type=float, default=0.0, help="merge same-key re-presses closer than this many seconds")
     ap.add_argument("--keep-repeats", action="store_true", help="keep repeated presses of the same key as separate events (self-loops); by default they are folded into one bout")
+    ap.add_argument("--ethograms", action="store_true", help="also write ethograms.pdf: one page per recording, labelled from ethogram.csv (slow: ~1 min)")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
 
@@ -42,9 +43,6 @@ def main(argv=None):
     traces, rep = build_traces(sessions, merge_gap_s=a.merge_gap, collapse_repeats=not a.keep_repeats)
     print(f"{len(sessions)} unique sessions ({sum(len(v) for v in dups.values())} duplicate files ignored), "
           f"{len(traces)} traces, {sum(len(t) for t in traces)} events, {len(alphabet_of(traces))} behaviours")
-
-    from .replicates import write_replicates
-    replicate_pairs = write_replicates(sessions, a.out)       # same tape coded more than once? -> replicate_report.{txt,json}
 
     # What went into the machines, and what was left out and why (nothing is silent).
     from .traces import EXCLUDED_KEYS, CONTROL_KEYS
@@ -54,10 +52,13 @@ def main(argv=None):
                "alphabet": sorted(alphabet_of(traces)),
                "excluded_key_presses": [{"role": r, "key": k, "events_left_out": n, "reason": EXCLUDED_KEYS.get((r, k)) or CONTROL_KEYS.get(k, "outside the role's repertoire")}
                                         for (r, k), n in sorted(rep.dropped_off_repertoire.items())],
-               "males_coded_without_a_female_file": rep.male_without_female_file, "possible_replicate_pairs": [[r["a"], r["b"], r["match"]] for r in replicate_pairs], "header_says_recoded": rep.recoded_sessions, "unpaired_files": rep.unpaired,
+               "males_coded_without_a_female_file": rep.male_without_female_file,  "unpaired_files": rep.unpaired,
                "self_loops": {"removed": not a.keep_repeats, "repeated_presses_folded": rep.collapsed_repeats,
                               "rule": "consecutive presses of the same key by the same animal are one bout"}},
               open(os.path.join(a.out, "data_summary.json"), "w"), indent=2)
+    if a.ethograms:
+        from .ethograms import write_ethograms
+        print(f"ethograms: {write_ethograms(sessions, os.path.join(a.out, 'ethograms.pdf'))} pages -> {a.out}/ethograms.pdf")
     info = {}
     built = build_three(traces)
     from .rare import write_rare
