@@ -379,5 +379,6 @@ def write_coupled(traces: Sequence[Trace], out_dir: str, accept: Sequence[str] =
         "Asynchronous input-coupled composition of automaton_female_reactive and automaton_male_reactive.\n"
         "Global state = (female's last behaviour, male's last behaviour). One animal acts per step; its step is\n"
         "licensed iff its own machine has the arrow (own last --[partner's last]--> next).\n"
-        "Training trials with both animals recorded: %d; events: %d.\n" % (len(joint), sum(len(t) for t in joint)))
+        "Training data: %d courtship trials with both animals recorded (%d male traces, left and right; the female's events are in both traces of her trial); events in these traces: %d.\n"
+        % (len({t.group for t in joint}), len(joint), sum(len(t) for t in joint)))
     return info

@@ -65,18 +65,18 @@
     "share_of_target_entries": 0.0017
    },
    {
-    "arrow": "K lead -> Z dig",
-    "events": 2,
-    "recordings": 2,
-    "share_of_source_exits": 0.0011,
-    "share_of_target_entries": 0.0005
-   },
-   {
     "arrow": "K lead -> D glue",
     "events": 2,
     "recordings": 2,
     "share_of_source_exits": 0.0011,
     "share_of_target_entries": 0.0008
+   },
+   {
+    "arrow": "K lead -> Z dig",
+    "events": 2,
+    "recordings": 2,
+    "share_of_source_exits": 0.0011,
+    "share_of_target_entries": 0.0005
    }
   ],
   "behaviours": [
@@ -84,67 +84,67 @@
     "behaviour": "I flee (male)",
     "events": 3,
     "recordings": 3,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "V creep",
     "events": 38,
     "recordings": 24,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "X place material",
     "events": 764,
-    "recordings": 64,
-    "of_recordings": 91
+    "recordings": 65,
+    "of_recordings": 92
    },
    {
     "behaviour": "K lead",
     "events": 1761,
     "recordings": 20,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "D glue",
     "events": 2363,
-    "recordings": 78,
-    "of_recordings": 91
+    "recordings": 79,
+    "of_recordings": 92
    },
    {
     "behaviour": "C bring material",
     "events": 2474,
-    "recordings": 81,
-    "of_recordings": 91
+    "recordings": 82,
+    "of_recordings": 92
    },
    {
     "behaviour": "M chase",
     "events": 3035,
     "recordings": 53,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "J zig zag",
     "events": 3696,
     "recordings": 31,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "Z dig",
     "events": 4058,
-    "recordings": 84,
-    "of_recordings": 91
+    "recordings": 85,
+    "of_recordings": 92
    },
    {
     "behaviour": "F fan",
     "events": 7244,
-    "recordings": 88,
-    "of_recordings": 91
+    "recordings": 89,
+    "of_recordings": 92
    },
    {
     "behaviour": "S bore",
     "events": 11080,
-    "recordings": 90,
-    "of_recordings": 91
+    "recordings": 91,
+    "of_recordings": 92
    }
   ]
  },
@@ -158,18 +158,18 @@
     "share_of_target_entries": 0.0043
    },
    {
-    "arrow": "J zig zag -> C bring material",
-    "events": 11,
-    "recordings": 8,
-    "share_of_source_exits": 0.003,
-    "share_of_target_entries": 0.0045
-   },
-   {
     "arrow": "O bump right -> D glue",
     "events": 11,
     "recordings": 9,
     "share_of_source_exits": 0.0071,
     "share_of_target_entries": 0.0047
+   },
+   {
+    "arrow": "J zig zag -> C bring material",
+    "events": 11,
+    "recordings": 8,
+    "share_of_source_exits": 0.003,
+    "share_of_target_entries": 0.0045
    },
    {
     "arrow": "E bump left -> C bring material",
@@ -226,97 +226,97 @@
     "behaviour": "I flee (male)",
     "events": 3,
     "recordings": 3,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "I flee (female)",
     "events": 8,
     "recordings": 2,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "V creep",
     "events": 38,
     "recordings": 24,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "X place material",
     "events": 764,
-    "recordings": 64,
-    "of_recordings": 91
+    "recordings": 65,
+    "of_recordings": 92
    },
    {
     "behaviour": "E bump left",
     "events": 1278,
     "recordings": 30,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "O bump right",
     "events": 1560,
     "recordings": 29,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "K lead",
     "events": 1761,
     "recordings": 20,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "R head up left",
     "events": 1924,
     "recordings": 30,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "U head up right",
     "events": 2314,
     "recordings": 30,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "D glue",
     "events": 2363,
-    "recordings": 78,
-    "of_recordings": 91
+    "recordings": 79,
+    "of_recordings": 92
    },
    {
     "behaviour": "C bring material",
     "events": 2474,
-    "recordings": 81,
-    "of_recordings": 91
+    "recordings": 82,
+    "of_recordings": 92
    },
    {
     "behaviour": "M chase",
     "events": 3035,
     "recordings": 53,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "J zig zag",
     "events": 3696,
     "recordings": 31,
-    "of_recordings": 91
+    "of_recordings": 92
    },
    {
     "behaviour": "Z dig",
     "events": 4058,
-    "recordings": 84,
-    "of_recordings": 91
+    "recordings": 85,
+    "of_recordings": 92
    },
    {
     "behaviour": "F fan",
     "events": 7244,
-    "recordings": 88,
-    "of_recordings": 91
+    "recordings": 89,
+    "of_recordings": 92
    },
    {
     "behaviour": "S bore",
     "events": 11080,
-    "recordings": 90,
-    "of_recordings": 91
+    "recordings": 91,
+    "of_recordings": 92
    }
   ]
  }

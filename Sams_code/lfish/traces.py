@@ -189,7 +189,11 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
                         ev = collapse_per_animal(ev, report)
                     sy = tuple(a for _, a, _ in ev); tm = tuple(t for t, _, _ in ev)
                     if len(sy) >= min_len:           # still data: keep it as a solo trace
-                        traces.append(Trace(f"{tid}:{side}:alone", tid, "solo", sy, tm, (m.name,)))
+                        # Own id and group per FILE (not per header key): files whose header has no parseable
+                        # date/window would otherwise all share one id.  For now every recording is treated as
+                        # independent, although some may be the same tape coded twice (see recoded_sessions).
+                        sid = f"{tid}:{side}:alone:{m.name}"
+                        traces.append(Trace(sid, sid, "solo", sy, tm, (m.name,)))
                     continue
                 f = females[0]
                 ev = [(t + lag_s, a, e + lag_s) for t, a, e in _events(f, "F", rep["F"], merge_gap_s, report, True)]

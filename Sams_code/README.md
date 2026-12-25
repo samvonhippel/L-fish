@@ -60,3 +60,11 @@ arrows solid and rare arrows faint. In the reactive machines a node is (own last
 females E bump left, R head up left, U head up right, I flee, O bump right; males J zig zag, K lead, V creep, F fan, D glue, S bore,
 Z dig, C bring material, X place material, M chase, B bite (B never occurs in the recordings; event 50 is read as M).
 Space bar (error), Shift R and Shift L (which male) are control keys (`traces.CONTROL_KEYS`): dropped, counted in `data_summary.json`, never states.
+
+
+## Replicate recordings (assumption for now)
+
+Every recording is treated as independent evidence. This may be wrong for some: `FVHR151S.CPR` has the header "2nd time coding"
+and is the same tape as `FVH2-16R.CPR` (after a clock shift of about 8.5 s, 66% of onsets match with the same key within 1 s).
+Other files may also be repeat codings, or simultaneous tanks, that the headers do not reveal. The code lists the one it can detect
+as `same_tape_coded_twice` in `results_final/data_summary.json`; a confirmed list from Dr. von Hippel would let those be merged into one group.
