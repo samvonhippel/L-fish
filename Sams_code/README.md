@@ -46,3 +46,10 @@ arrows solid and rare arrows faint. In the reactive machines a node is (own last
 ## Rare-arrow report
 
 `./run.sh` also writes `rare_report.{txt,json}` (events, recordings and shares of every rare arrow, `lfish/rare.py`).
+
+## Key names
+
+`lfish/machines.py` (`KEY_LETTERS`, `BEHAVIOUR_NAMES`) holds the full key list from Dr. von Hippel's e-mail of 25 Dec 2026:
+females E bump left, R head up left, U head up right, I flee, O bump right; males J zig zag, K lead, V creep, F fan, D glue, S bore,
+Z dig, C bring material, X place material, M chase, B bite (B never occurs in the recordings; event 50 is read as M).
+Space bar (error), Shift R and Shift L (which male) are control keys (`traces.CONTROL_KEYS`): dropped, counted in `data_summary.json`, never states.

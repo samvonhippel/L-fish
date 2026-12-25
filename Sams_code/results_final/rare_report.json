@@ -37,7 +37,7 @@
  "male": {
   "rare_arrows": [
    {
-    "arrow": "J zig zag -> C",
+    "arrow": "J zig zag -> C bring material",
     "events": 22,
     "recordings": 10,
     "share_of_source_exits": 0.0048,
@@ -51,25 +51,25 @@
     "share_of_target_entries": 0.0048
    },
    {
-    "arrow": "C -> K lead",
+    "arrow": "C bring material -> K lead",
     "events": 6,
     "recordings": 2,
     "share_of_source_exits": 0.0012,
     "share_of_target_entries": 0.0032
    },
    {
-    "arrow": "K lead -> C",
-    "events": 4,
-    "recordings": 2,
-    "share_of_source_exits": 0.0021,
-    "share_of_target_entries": 0.0008
-   },
-   {
-    "arrow": "M bite / chase -> D glue",
+    "arrow": "M chase -> D glue",
     "events": 4,
     "recordings": 4,
     "share_of_source_exits": 0.0006,
     "share_of_target_entries": 0.0016
+   },
+   {
+    "arrow": "K lead -> C bring material",
+    "events": 4,
+    "recordings": 2,
+    "share_of_source_exits": 0.0021,
+    "share_of_target_entries": 0.0008
    },
    {
     "arrow": "S bore -> K lead",
@@ -79,18 +79,18 @@
     "share_of_target_entries": 0.0016
    },
    {
-    "arrow": "K lead -> Z",
-    "events": 2,
-    "recordings": 2,
-    "share_of_source_exits": 0.0011,
-    "share_of_target_entries": 0.0003
-   },
-   {
     "arrow": "K lead -> D glue",
     "events": 2,
     "recordings": 2,
     "share_of_source_exits": 0.0011,
     "share_of_target_entries": 0.0008
+   },
+   {
+    "arrow": "K lead -> Z dig",
+    "events": 2,
+    "recordings": 2,
+    "share_of_source_exits": 0.0011,
+    "share_of_target_entries": 0.0003
    }
   ],
   "behaviours": [
@@ -107,7 +107,7 @@
     "of_recordings": 91
    },
    {
-    "behaviour": "X place",
+    "behaviour": "X place material",
     "events": 773,
     "recordings": 64,
     "of_recordings": 91
@@ -131,19 +131,19 @@
     "of_recordings": 91
    },
    {
-    "behaviour": "C",
+    "behaviour": "C bring material",
     "events": 5143,
     "recordings": 81,
     "of_recordings": 91
    },
    {
-    "behaviour": "M bite / chase",
+    "behaviour": "M chase",
     "events": 6753,
     "recordings": 53,
     "of_recordings": 91
    },
    {
-    "behaviour": "Z",
+    "behaviour": "Z dig",
     "events": 7658,
     "recordings": 84,
     "of_recordings": 91
@@ -165,70 +165,70 @@
  "combined": {
   "rare_arrows": [
    {
-    "arrow": "D glue -> M bite / chase",
+    "arrow": "D glue -> M chase",
     "events": 23,
     "recordings": 15,
     "share_of_source_exits": 0.0094,
     "share_of_target_entries": 0.0034
    },
    {
-    "arrow": "R head up left -> C",
+    "arrow": "R head up left -> C bring material",
     "events": 18,
     "recordings": 10,
     "share_of_source_exits": 0.0059,
     "share_of_target_entries": 0.0035
    },
    {
-    "arrow": "O bump right -> Z",
+    "arrow": "O bump right -> Z dig",
     "events": 15,
     "recordings": 11,
     "share_of_source_exits": 0.0055,
     "share_of_target_entries": 0.002
    },
    {
-    "arrow": "J zig zag -> Z",
+    "arrow": "J zig zag -> Z dig",
     "events": 14,
     "recordings": 9,
     "share_of_source_exits": 0.0031,
     "share_of_target_entries": 0.0018
    },
    {
-    "arrow": "C -> R head up left",
-    "events": 12,
-    "recordings": 6,
-    "share_of_source_exits": 0.0023,
-    "share_of_target_entries": 0.0039
-   },
-   {
-    "arrow": "E bump left -> C",
+    "arrow": "E bump left -> C bring material",
     "events": 12,
     "recordings": 6,
     "share_of_source_exits": 0.0055,
     "share_of_target_entries": 0.0023
    },
    {
-    "arrow": "K lead -> M bite / chase",
+    "arrow": "C bring material -> R head up left",
+    "events": 12,
+    "recordings": 6,
+    "share_of_source_exits": 0.0023,
+    "share_of_target_entries": 0.0039
+   },
+   {
+    "arrow": "K lead -> M chase",
     "events": 11,
     "recordings": 8,
     "share_of_source_exits": 0.0058,
     "share_of_target_entries": 0.0016
    },
    {
-    "arrow": "Z -> O bump right",
+    "arrow": "Z dig -> O bump right",
     "events": 9,
     "recordings": 7,
     "share_of_source_exits": 0.0012,
     "share_of_target_entries": 0.0033
    },
    {
-    "arrow": "C -> E bump left",
+    "arrow": "C bring material -> E bump left",
     "events": 8,
     "recordings": 6,
     "share_of_source_exits": 0.0016,
     "share_of_target_entries": 0.0036
    },
    {
-    "arrow": "J zig zag -> C",
+    "arrow": "J zig zag -> C bring material",
     "events": 8,
     "recordings": 7,
     "share_of_source_exits": 0.0017,
@@ -242,7 +242,7 @@
     "share_of_target_entries": 0.0036
    },
    {
-    "arrow": "C -> K lead",
+    "arrow": "C bring material -> K lead",
     "events": 5,
     "recordings": 2,
     "share_of_source_exits": 0.001,
@@ -256,7 +256,7 @@
     "share_of_target_entries": 0.0011
    },
    {
-    "arrow": "M bite / chase -> D glue",
+    "arrow": "M chase -> D glue",
     "events": 2,
     "recordings": 2,
     "share_of_source_exits": 0.0003,
@@ -283,7 +283,7 @@
     "of_recordings": 91
    },
    {
-    "behaviour": "X place",
+    "behaviour": "X place material",
     "events": 773,
     "recordings": 64,
     "of_recordings": 91
@@ -331,19 +331,19 @@
     "of_recordings": 91
    },
    {
-    "behaviour": "C",
+    "behaviour": "C bring material",
     "events": 5143,
     "recordings": 81,
     "of_recordings": 91
    },
    {
-    "behaviour": "M bite / chase",
+    "behaviour": "M chase",
     "events": 6753,
     "recordings": 53,
     "of_recordings": 91
    },
    {
-    "behaviour": "Z",
+    "behaviour": "Z dig",
     "events": 7658,
     "recordings": 84,
     "of_recordings": 91

@@ -66,3 +66,21 @@ def test_traces_pair_female_and_male_files_and_split_without_leakage():
     tr, te = split_by_group(traces, 0.25, seed=3)
     assert not ({t.group for t in tr} & {t.group for t in te})
     assert repertoire(sessions)["F"] == {"k17", "k18", "k21", "k22", "k23"}
+
+
+def test_control_keys_and_names():
+    """Space bar (56), Shift R (53) and Shift L (41) are coding-control keys, never behaviours; every behaviour in the
+    key list of Dr. von Hippel's e-mail has a name, and Z, C, X and M are named."""
+    from types import SimpleNamespace
+    from lfish.cpr import Interval
+    from lfish.machines import BEHAVIOUR_NAMES, KEY_LETTERS
+    from lfish.traces import CONTROL_KEYS, BuildReport, _events
+    assert {"k56", "k53", "k41"} == set(CONTROL_KEYS)
+    ivs = [Interval("k17", 10, 20), Interval("k56", 25, 26), Interval("k53", 27, 28), Interval("k21", 30, 40)]
+    sess = SimpleNamespace(intervals=ivs, ticks_per_second=10)
+    rep = BuildReport()
+    ev = _events(sess, "F", {"k17", "k21", "k56", "k53"}, 0.0, rep)
+    assert [e[1] for e in ev] == ["F:k17", "F:k21"] and rep.dropped_off_repertoire[("F", "k56")] == 1
+    assert BEHAVIOUR_NAMES["Z"] == "dig" and BEHAVIOUR_NAMES["C"] == "bring material"
+    assert BEHAVIOUR_NAMES["X"] == "place material" and BEHAVIOUR_NAMES["M"] == "chase" and BEHAVIOUR_NAMES["B"] == "bite"
+    assert all(v in BEHAVIOUR_NAMES for v in KEY_LETTERS.values())

@@ -51,6 +51,10 @@ class Trace:
         return len(self.symbols)
 
 
+# Coding-control keys (space bar = error, Shift R / Shift L = which male, for manual corrections): never behaviours.
+CONTROL_KEYS = {"k56": "space bar = coding error", "k53": "Shift R = right male (manual correction marker)",
+                "k41": "Shift L = left male (manual correction marker)"}
+
 # Key presses deliberately left out of the machines, with the reason.  They are counted in the
 # BuildReport (dropped_off_repertoire -> results_final/data_summary.json), never silently removed.
 EXCLUDED_KEYS = {}      # nothing is removed for now.  (Male key 22, the female's flee key, was left out earlier: 10 events in 3 recordings;
@@ -97,7 +101,7 @@ def _events(s: Session, role: str, rep: set, merge_gap_s: float, report: BuildRe
     ivs = sorted(s.intervals, key=lambda i: (i.start, i.end))
     kept = []
     for iv in ivs:
-        if iv.key not in rep or (role, iv.key) in EXCLUDED_KEYS:
+        if iv.key not in rep or (role, iv.key) in EXCLUDED_KEYS or iv.key in CONTROL_KEYS:
             report.dropped_off_repertoire[(role, iv.key)] += 1
             continue
         kept.append(iv)
