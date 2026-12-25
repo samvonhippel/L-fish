@@ -235,6 +235,24 @@ class WindowTeacher:
             ce = self._first_disagreement(hyp, g)
             if ce is not None:
                 return ce
+        # (c) systematic: test EVERY arrow of the hypothesis.  For each hypothesis state take its shortest access word u
+        # and try u followed by every one- and two-symbol continuation.  This catches an arrow the hypothesis wrongly
+        # allows out of a RARELY visited state, which random walks can miss (found on the repeat-free male data,
+        # where the walks never tried place material -> zig zag, chase or creep).
+        access = {hyp.start: ()}
+        queue = [hyp.start]
+        for q in queue:
+            for a in hyp.alphabet:
+                r = hyp.delta.get((q, a))
+                if r is not None and r not in access:
+                    access[r] = access[q] + (a,)
+                    queue.append(r)
+        for u in sorted(access.values(), key=lambda x: (len(x), x)):
+            for a in self.alphabet:
+                for v in [(a,)] + [(a, b) for b in self.alphabet]:
+                    ce = self._first_disagreement(hyp, u + v)
+                    if ce is not None:
+                        return ce
         # (b) random walks along the language, with occasional off-language probes
         rng = random.Random(self.seed * 1_000_003 + self.n_equivalence)
         for _ in range(self.n_walks):

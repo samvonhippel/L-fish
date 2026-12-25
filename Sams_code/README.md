@@ -13,16 +13,17 @@ teacher. One state per keystroke (labelled with the keyboard letter, blue = fema
 ## Use it
     ./run.sh                  # reads every .CPR under the repo, writes results_final/
     ./run.sh --out DIR --root PATH
+    ./run.sh --keep-repeats   # keep repeated presses of the same key as separate events (self-loops)
 
 Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Outputs per machine:
-`automaton_{combined,female,male,female_reactive,male_reactive}.{dot,png,json,txt}` (the FULL machine: rare arrows drawn faint, common ones solid) and the same with `_common` (the COMMON machine: no rare arrows), plus `composition.txt` and `recommended.json` (sizes, parameters, self-checks).
+`automaton_{combined,female,male,female_reactive,male_reactive}.{dot,png,json,txt}` (the FULL machine: rare arrows drawn faint, common ones solid) and, for the three plain machines, the same with `_common` (the COMMON machine: no rare arrows; the reactive machines have no rare arrows, so only the full version is written), plus `composition.txt` and `recommended.json` (sizes, parameters, self-checks).
 
 ## The tool (`lfish/`, ~2,000 lines)
 | file | job |
 |---|---|
 | `cpr.py` | strict .CPR parser, duplicate removal |
 | `traces.py` | pair female+male files, merge by onset time, tag `F:`/`M:` |
-| `teachers.py` | the noise rule: which (last, next) pairs count as real behaviour |
+| `teachers.py` | the noise rule: which (last, next) pairs count as real behaviour; the teacher's equivalence test checks every allowed window, every arrow of the hypothesis, and random walks |
 | `lstar.py` | Angluin's L* (observation table, Rivest-Schapire counterexamples) |
 | `automata.py` | DFA, minimisation, equivalence, scoring helpers |
 | `coupled.py` | reactive (input/output) machines and their asynchronous composition |
@@ -30,6 +31,11 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `consensus.py` | hold-out repeats and the consensus ("average") machine |
 | `weighted.py` | arrow probabilities for the txt/json outputs |
 | `run.py` | command line |
+
+## Self-loops are removed for now
+Consecutive presses of the SAME key by the SAME animal are folded into one bout (`traces.collapse_per_animal`; the bout ends when the last press ends), so no machine has an a -> a arrow. Before folding, 49% of male and 38% of female
+transitions were repeats; 38,628 repeated presses are folded (82,230 -> 43,600 events). It is per animal, so a female press between two male presses does not hide the male's repeat. This is the default; `--keep-repeats` restores the self-loops.
+The count is in `data_summary.json` (`self_loops`).
 
 Noise rule, chosen by cross-validation on held-out trials (`calibration/cutoff_study.py`, ~2 min):
 FULL machine (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 INDEPENDENT recordings (a trial counts once: its left-male and right-male traces share one female; any cutoff on its share of
@@ -40,6 +46,7 @@ arrows solid and rare arrows faint. In the reactive machines a node is (own last
 - `lfish/`, `tests/`, `run.sh` : the code. It reads the supplied recordings from the repo root (`--root`, default two levels up), which is the material we were given and which is not changed.
 - `results_final/` : the current machines (txt, json, dot, png): full and `_common` versions of each.
 - `calibration/cutoff_study.py` : the cross-validation that chose the noise rule.
+- `calibration/partner_study.py` : does the partner's latest behaviour improve held-out prediction? (It does not.)
 - `docs/L-star_and_the_L-fish_program.docx` : the write-up (what L* is, how we used it, the program, comparison with earlier stickleback models).
 - `ethograms_redone_2026-12.pdf` : the redone ethograms the behaviour names come from.
 

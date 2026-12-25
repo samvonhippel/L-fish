@@ -25,7 +25,7 @@ from lfish.traces import build_traces
 EPS = 0.02
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sessions, _ = load_unique_sessions(ROOT)
-traces, _ = build_traces(sessions)
+traces, _ = build_traces(sessions, collapse_repeats=True)     # self-loops removed, as in run.py
 
 
 def pairs(T):

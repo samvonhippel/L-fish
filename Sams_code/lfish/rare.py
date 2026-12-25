@@ -15,7 +15,8 @@ from .traces import Trace
 
 def _name(sym):
     L = key_letter(sym)
-    return f"{L} {BEHAVIOUR_NAMES[L]}" if L in BEHAVIOUR_NAMES else L
+    n = f"{L} {BEHAVIOUR_NAMES[L]}" if L in BEHAVIOUR_NAMES else L
+    return n + (" (female)" if sym[0] == "F" else " (male)") if L == "I" else n      # flee is a key of both animals
 
 
 def arrow_facts(T: Sequence[Trace], arrows):

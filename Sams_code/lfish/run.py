@@ -36,12 +36,12 @@ def main(argv=None):
     ap.add_argument("--out", default=os.path.join(here, "..", "results_final"))
     ap.add_argument("--accept", default="", help="comma-separated key LETTERS to draw as accepting (e.g. the mating behaviour once known)")
     ap.add_argument("--merge-gap", type=float, default=0.0, help="merge same-key re-presses closer than this many seconds")
-    ap.add_argument("--collapse-repeats", action="store_true", help="collapse runs of the same behaviour")
+    ap.add_argument("--keep-repeats", action="store_true", help="keep repeated presses of the same key as separate events (self-loops); by default they are folded into one bout")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
 
     sessions, dups = load_unique_sessions(a.root)
-    traces, rep = build_traces(sessions, merge_gap_s=a.merge_gap, collapse_repeats=a.collapse_repeats)
+    traces, rep = build_traces(sessions, merge_gap_s=a.merge_gap, collapse_repeats=not a.keep_repeats)
     print(f"{len(sessions)} unique sessions ({sum(len(v) for v in dups.values())} duplicate files ignored), "
           f"{len(traces)} traces, {sum(len(t) for t in traces)} events, {len(alphabet_of(traces))} behaviours")
 
@@ -53,7 +53,9 @@ def main(argv=None):
                "alphabet": sorted(alphabet_of(traces)),
                "excluded_key_presses": [{"role": r, "key": k, "events_left_out": n, "reason": EXCLUDED_KEYS.get((r, k)) or CONTROL_KEYS.get(k, "outside the role's repertoire")}
                                         for (r, k), n in sorted(rep.dropped_off_repertoire.items())],
-               "replicate_files_set_aside": rep.replicate_sessions, "unpaired_files": rep.unpaired},
+               "males_coded_without_a_female_file": rep.male_without_female_file, "same_tape_coded_twice": rep.recoded_sessions, "unpaired_files": rep.unpaired,
+               "self_loops": {"removed": not a.keep_repeats, "repeated_presses_folded": rep.collapsed_repeats,
+                              "rule": "consecutive presses of the same key by the same animal are one bout"}},
               open(os.path.join(a.out, "data_summary.json"), "w"), indent=2)
     info = {}
     built = build_three(traces)

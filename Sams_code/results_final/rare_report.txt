@@ -1,32 +1,26 @@
 RARE arrows (real, in the full machine, marginal at both ends) and the behaviours they involve.
 
 == female: 0 rare arrows
-  rarest behaviours: I flee (4 events, 2/30 recordings); E bump left (1102 events, 30/30 recordings); O bump right (1357 events, 29/30 recordings); R head up left (1521 events, 30/30 recordings); U head up right (1701 events, 30/30 recordings)
+  rarest behaviours: I flee (female) (4 events, 2/30 recordings); E bump left (639 events, 30/30 recordings); O bump right (780 events, 29/30 recordings); R head up left (962 events, 30/30 recordings); U head up right (1157 events, 30/30 recordings)
 
-== male: 8 rare arrows
-  J zig zag -> C bring material: 22 events in 10 recordings; 0.5% of its source's exits, 0.4% of its target's entries
-  F fan -> K lead: 9 events in 4 recordings; 0.1% of its source's exits, 0.5% of its target's entries
-  C bring material -> K lead: 6 events in 2 recordings; 0.1% of its source's exits, 0.3% of its target's entries
+== male: 6 rare arrows
+  C bring material -> K lead: 6 events in 2 recordings; 0.2% of its source's exits, 0.3% of its target's entries
   M chase -> D glue: 4 events in 4 recordings; 0.1% of its source's exits, 0.2% of its target's entries
-  K lead -> C bring material: 4 events in 2 recordings; 0.2% of its source's exits, 0.1% of its target's entries
+  K lead -> C bring material: 4 events in 2 recordings; 0.2% of its source's exits, 0.2% of its target's entries
   S bore -> K lead: 3 events in 2 recordings; 0.0% of its source's exits, 0.2% of its target's entries
+  K lead -> Z dig: 2 events in 2 recordings; 0.1% of its source's exits, 0.1% of its target's entries
   K lead -> D glue: 2 events in 2 recordings; 0.1% of its source's exits, 0.1% of its target's entries
-  K lead -> Z dig: 2 events in 2 recordings; 0.1% of its source's exits, 0.0% of its target's entries
-  rarest behaviours: I flee (10 events, 3/91 recordings); V creep (38 events, 24/91 recordings); X place material (773 events, 64/91 recordings); K lead (1894 events, 20/91 recordings); D glue (2458 events, 78/91 recordings)
+  rarest behaviours: I flee (male) (3 events, 3/91 recordings); V creep (38 events, 24/91 recordings); X place material (764 events, 64/91 recordings); K lead (1761 events, 20/91 recordings); D glue (2363 events, 78/91 recordings)
 
-== combined: 14 rare arrows
-  D glue -> M chase: 23 events in 15 recordings; 0.9% of its source's exits, 0.3% of its target's entries
-  R head up left -> C bring material: 18 events in 10 recordings; 0.6% of its source's exits, 0.4% of its target's entries
-  O bump right -> Z dig: 15 events in 11 recordings; 0.5% of its source's exits, 0.2% of its target's entries
-  J zig zag -> Z dig: 14 events in 9 recordings; 0.3% of its source's exits, 0.2% of its target's entries
-  E bump left -> C bring material: 12 events in 6 recordings; 0.5% of its source's exits, 0.2% of its target's entries
-  C bring material -> R head up left: 12 events in 6 recordings; 0.2% of its source's exits, 0.4% of its target's entries
-  K lead -> M chase: 11 events in 8 recordings; 0.6% of its source's exits, 0.2% of its target's entries
-  Z dig -> O bump right: 9 events in 7 recordings; 0.1% of its source's exits, 0.3% of its target's entries
-  C bring material -> E bump left: 8 events in 6 recordings; 0.2% of its source's exits, 0.4% of its target's entries
-  J zig zag -> C bring material: 8 events in 7 recordings; 0.2% of its source's exits, 0.2% of its target's entries
-  O bump right -> E bump left: 8 events in 6 recordings; 0.3% of its source's exits, 0.4% of its target's entries
-  C bring material -> K lead: 5 events in 2 recordings; 0.1% of its source's exits, 0.3% of its target's entries
-  E bump left -> O bump right: 3 events in 2 recordings; 0.1% of its source's exits, 0.1% of its target's entries
-  M chase -> D glue: 2 events in 2 recordings; 0.0% of its source's exits, 0.1% of its target's entries
-  rarest behaviours: I flee (8 events, 2/91 recordings); I flee (10 events, 3/91 recordings); V creep (38 events, 24/91 recordings); X place material (773 events, 64/91 recordings); K lead (1894 events, 20/91 recordings)
+== combined: 10 rare arrows
+  J zig zag -> Z dig: 17 events in 11 recordings; 0.5% of its source's exits, 0.4% of its target's entries
+  J zig zag -> C bring material: 11 events in 8 recordings; 0.3% of its source's exits, 0.4% of its target's entries
+  O bump right -> D glue: 11 events in 9 recordings; 0.7% of its source's exits, 0.5% of its target's entries
+  E bump left -> C bring material: 7 events in 5 recordings; 0.5% of its source's exits, 0.3% of its target's entries
+  C bring material -> R head up left: 5 events in 3 recordings; 0.2% of its source's exits, 0.3% of its target's entries
+  C bring material -> K lead: 5 events in 2 recordings; 0.2% of its source's exits, 0.3% of its target's entries
+  Z dig -> E bump left: 5 events in 4 recordings; 0.1% of its source's exits, 0.4% of its target's entries
+  K lead -> C bring material: 3 events in 2 recordings; 0.2% of its source's exits, 0.1% of its target's entries
+  M chase -> D glue: 2 events in 2 recordings; 0.1% of its source's exits, 0.1% of its target's entries
+  F fan -> K lead: 2 events in 2 recordings; 0.0% of its source's exits, 0.1% of its target's entries
+  rarest behaviours: I flee (male) (3 events, 3/91 recordings); I flee (female) (8 events, 2/91 recordings); V creep (38 events, 24/91 recordings); X place material (764 events, 64/91 recordings); E bump left (1278 events, 30/91 recordings)

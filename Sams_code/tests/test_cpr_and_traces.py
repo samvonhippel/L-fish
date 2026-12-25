@@ -62,7 +62,8 @@ def test_traces_pair_female_and_male_files_and_split_without_leakage():
     assert len(joint) == 60                                       # 30 trials x (left, right) male
     assert all(any(a.startswith("F:") for a in t.symbols) and any(a.startswith("M:") for a in t.symbols) for t in joint)
     assert all(list(t.times) == sorted(t.times) for t in traces)  # interleaved by onset time
-    assert set(rep.replicate_sessions) == {"FL62151.CPR", "FVH2-16R.CPR", "FVHR151S.CPR"}
+    assert set(rep.male_without_female_file) == {"FL62151.CPR", "FVH2-16R.CPR", "FVHR151S.CPR"}
+    assert set(rep.recoded_sessions) == {"FVHR151S.CPR"}           # header: "2nd time coding" of the same tape as FVH2-16R
     tr, te = split_by_group(traces, 0.25, seed=3)
     assert not ({t.group for t in tr} & {t.group for t in te})
     assert repertoire(sessions)["F"] == {"k17", "k18", "k21", "k22", "k23"}
@@ -84,3 +85,13 @@ def test_control_keys_and_names():
     assert BEHAVIOUR_NAMES["Z"] == "dig" and BEHAVIOUR_NAMES["C"] == "bring material"
     assert BEHAVIOUR_NAMES["X"] == "place material" and BEHAVIOUR_NAMES["M"] == "chase" and BEHAVIOUR_NAMES["B"] == "bite"
     assert all(v in BEHAVIOUR_NAMES for v in KEY_LETTERS.values())
+
+
+def test_self_loops_are_folded_per_animal_and_bout_end_is_extended():
+    """Same key twice in a row for one animal = one bout, even with the other animal's press in between; no a->a is left."""
+    from lfish.traces import BuildReport, collapse_per_animal
+    ev = [(0, "M:k30", 1), (2, "M:k30", 3), (4, "F:k17", 5), (6, "M:k30", 7), (8, "M:k31", 9), (10, "F:k17", 11), (12, "F:k18", 13)]
+    rep = BuildReport()
+    out = collapse_per_animal(ev, rep)
+    assert out == [(0, "M:k30", 7), (4, "F:k17", 11), (8, "M:k31", 9), (12, "F:k18", 13)]
+    assert rep.collapsed_repeats == 3

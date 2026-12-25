@@ -68,7 +68,9 @@ class BuildReport:
     n_traces: int = 0
     dropped_off_repertoire: Counter = field(default_factory=Counter)   # (role, key) -> events
     merged_repeats: int = 0
-    replicate_sessions: List[str] = field(default_factory=list)
+    male_without_female_file: List[str] = field(default_factory=list)   # males in the courtship folder with no female file (kept as solo traces)
+    recoded_sessions: List[str] = field(default_factory=list)           # header says "2nd time coding": the same tape coded again
+    collapsed_repeats: int = 0                                          # repeated presses of one animal's same key folded into one bout
     unpaired: List[str] = field(default_factory=list)
 
 
@@ -131,6 +133,23 @@ def collapse_runs(syms: Sequence[str], times: Sequence[float]):
     return tuple(os_), tuple(ot)
 
 
+# Self-loops (a -> a) are removed for now: consecutive presses of the SAME key by the SAME animal are one bout of that
+# behaviour.  It is done per animal, so a female press between two male presses does not hide the male's repeat.  The bout
+# starts at the first press and ends when the last press of the run ends.  About half of all male transitions (49%) and 38%
+# of the female's were such repeats, which can be one long behaviour pressed repeatedly rather than separate acts.
+def collapse_per_animal(ev, report: "BuildReport"):
+    out, last = [], {}
+    for t, a, e in ev:
+        r = a[0]
+        if r in last and out[last[r]][1] == a:
+            out[last[r]] = (out[last[r]][0], a, max(out[last[r]][2], e))
+            report.collapsed_repeats += 1
+            continue
+        last[r] = len(out)
+        out.append((t, a, e))
+    return out
+
+
 # build_traces: the whole "recordings -> sequences" step.
 #   COURT trials: pair the female file with each male file of the same tank/female/date/clock
 #   window, merge their events by onset time (ties broken by label so the result is
@@ -140,6 +159,7 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
                  ) -> Tuple[List[Trace], BuildReport]:
     """lag_s shifts the female clock relative to the male's (sensitivity analysis)."""
     report = BuildReport(n_sessions=len(sessions))
+    report.recoded_sessions = [x.name for x in sessions if "2nd time coding" in x.header.lower()]
     rep = repertoire(sessions, min_file_share)
     traces: List[Trace] = []
 
@@ -163,11 +183,11 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
         for side in ("L", "R"):
             for m in g[side]:
                 if not females:                      # a male coded alone in the courtship folder
-                    report.replicate_sessions.append(m.name)
-                    ev = _events(m, "M", rep["M"], merge_gap_s, report)
-                    sy = tuple(a for _, a in ev); tm = tuple(t for t, _ in ev)
+                    report.male_without_female_file.append(m.name)
+                    ev = _events(m, "M", rep["M"], merge_gap_s, report, True)
                     if collapse_repeats:
-                        sy, tm = collapse_runs(sy, tm)
+                        ev = collapse_per_animal(ev, report)
+                    sy = tuple(a for _, a, _ in ev); tm = tuple(t for t, _, _ in ev)
                     if len(sy) >= min_len:           # still data: keep it as a solo trace
                         traces.append(Trace(f"{tid}:{side}:alone", tid, "solo", sy, tm, (m.name,)))
                     continue
@@ -175,23 +195,22 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
                 ev = [(t + lag_s, a, e + lag_s) for t, a, e in _events(f, "F", rep["F"], merge_gap_s, report, True)]
                 ev += _events(m, "M", rep["M"], merge_gap_s, report, True)
                 ev.sort(key=lambda x: (x[0], x[1]))            # tie: deterministic by label
+                if collapse_repeats:
+                    ev = collapse_per_animal(ev, report)
                 syms = tuple(a for _, a, _ in ev)
                 times = tuple(t for t, _, _ in ev)
                 ends = tuple(e for _, _, e in ev)
-                if collapse_repeats:
-                    syms, times = collapse_runs(syms, times)
-                    ends = ()                                   # run-collapsing loses per-event ends
                 if len(syms) >= min_len:
                     traces.append(Trace(f"{tid}:{side}", tid, "joint", syms, times, (f.name, m.name), ends))
 
     for s in sessions:
         if s.phase == "COURT":
             continue
-        ev = _events(s, "M", rep["M"], merge_gap_s, report)
-        syms = tuple(a for _, a in ev)
-        times = tuple(t for t, _ in ev)
+        ev = _events(s, "M", rep["M"], merge_gap_s, report, True)
         if collapse_repeats:
-            syms, times = collapse_runs(syms, times)
+            ev = collapse_per_animal(ev, report)
+        syms = tuple(a for _, a, _ in ev)
+        times = tuple(t for t, _, _ in ev)
         if len(syms) >= min_len:
             grp = f"{s.phase}:tank{s.meta.get('tank')}:{s.meta.get('male_side')}:trial{s.meta.get('trial')}"
             traces.append(Trace(f"{s.phase}:{s.name}", grp, "solo", syms, times, (s.name,)))

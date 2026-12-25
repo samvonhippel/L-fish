@@ -79,3 +79,17 @@ def test_common_machine_keeps_the_only_way_into_a_rare_behaviour():
     traces = [_solo(n, seq) for n in range(5)]
     assert ("M:k35", "M:k30") in arrows_of(learn_machine(traces, DEFAULT_COMMON)[0])
 
+
+
+def test_l_star_never_adds_an_arrow_out_of_a_rarely_visited_state():
+    """Regression: with random-walk equivalence tests only, L* once allowed x -> c, d, e out of a rare behaviour x
+    (the walks hardly ever reached x).  Every arrow of the hypothesis is now tested, so the learned arrows are exactly
+    the allowed ones."""
+    from lfish.machines import DEFAULT, arrows_of, learn_machine
+    common = ["M:k30", "M:k31", "M:k32", "M:k35", "M:k36", "M:k43", "M:k45"]
+    seq = []
+    for i in range(300):
+        seq += [common[i % 7], common[(3 * i + 1) % 7]]
+    traces = [_solo(n, seq[n:] + seq[:n]) for n in range(6)] + [_solo(10 + n, ["M:k30", "M:k44", "M:k31"]) for n in range(2)]
+    m, res, teacher, learner = learn_machine(traces, DEFAULT)
+    assert arrows_of(m) == {(a, b) for a, b in teacher.allowed}

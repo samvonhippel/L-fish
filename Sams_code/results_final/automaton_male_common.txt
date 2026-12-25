@@ -1,12 +1,12 @@
 male_common: 11 states (one per keystroke); every state is initial
   after I (M:k22): F
-  after S (M:k30): S, D, F, J, Z, C, V, M
-  after D (M:k31): S, D, F, J, Z, C, V, M
-  after F (M:k32): S, D, F, J, Z, C, V, M
-  after J (M:k35): S, F, J, K, Z, M
-  after K (M:k36): S, F, J, K, V, M
-  after Z (M:k43): I, S, D, F, J, Z, C, M
-  after X (M:k44): S, D, F, Z, X, C
-  after C (M:k45): S, D, F, J, Z, X, C, M
+  after S (M:k30): D, F, J, Z, C, V, M
+  after D (M:k31): S, F, J, Z, C, V, M
+  after F (M:k32): S, D, J, K, Z, C, V, M
+  after J (M:k35): S, F, K, Z, C, M
+  after K (M:k36): S, F, J, V, M
+  after Z (M:k43): I, S, D, F, J, C, M
+  after X (M:k44): S, D, F, Z, C
+  after C (M:k45): S, D, F, J, Z, X, M
   after V (M:k46): S, J
-  after M (M:k50): S, F, J, K, Z, C, M
+  after M (M:k50): S, F, J, K, Z, C

@@ -2,12 +2,12 @@
   "files_found": 877,
   "unique_sessions": 330,
   "traces": {
-    "all": 299,
+    "all": 297,
     "joint": 60,
-    "solo": 239
+    "solo": 237
   },
   "events": {
-    "all": 82230
+    "all": 43600
   },
   "alphabet": [
     "F:k17",
@@ -28,10 +28,18 @@
     "M:k50"
   ],
   "excluded_key_presses": [],
-  "replicate_files_set_aside": [
+  "males_coded_without_a_female_file": [
     "FL62151.CPR",
     "FVH2-16R.CPR",
     "FVHR151S.CPR"
   ],
-  "unpaired_files": []
+  "same_tape_coded_twice": [
+    "FVHR151S.CPR"
+  ],
+  "unpaired_files": [],
+  "self_loops": {
+    "removed": true,
+    "repeated_presses_folded": 38628,
+    "rule": "consecutive presses of the same key by the same animal are one bout"
+  }
 }
