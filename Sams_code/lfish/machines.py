@@ -327,11 +327,11 @@ def interaction_dot(rows: list) -> str:
 #                        it; the other stays put.  The components act independently, so the
 #                        language is every interleaving of a female word and a male word.
 #                        With disjoint alphabets (F: vs M: tags) this is still deterministic.
-#   coupled composition  asynchronous, plus constraints that tie the two together (a female step
-#                        enabled only in certain male states, or an I/O link where one animal's
-#                        output is the other's input, as on the task sheet).  The learned
-#                        `combined` machine is the data-driven version of this: its arrows may
-#                        depend on both animals' recent behaviour.
+#   coupled composition  asynchronous, plus constraints that tie the two together.  (An input/output
+#                        version, each animal reading the other's latest behaviour, was tried and
+#                        removed: it predicted held-out events no better.)  The learned `combined`
+#                        machine is the data-driven version: its arrows may depend on both animals'
+#                        recent behaviour.
 # Comparing the independent (asynchronous) composition with the learned combined machine measures
 # the INTERACTION: whatever the combined machine explains that independence cannot.
 
