@@ -14,7 +14,7 @@ Three machines, each written as a FULL machine (rare arrows drawn faint) and a C
 | `male` | the male's own order of behaviours | 11 | 67 (6) |
 | `combined` | one machine over the time-merged word of both animals | 16 | 150 (10) |
 
-Data: 877 files = 330 unique sessions = 297 recordings (60 joint = 30 courtship trials x left/right male, plus 237 male-alone), 43,600 events, 16 behaviours.
+Data: 877 files = 330 unique sessions = 297 recordings (60 joint = 30 courtship trials x left/right male, plus 237 male-alone), 43,600 events, 16 behaviours. About 162 hours of coded observation (median session 30 min); four recordings were always made at once and all are distinct, so roughly 40 hours of clock time.
 (Machines that let each animal read its partner's latest behaviour were tried and removed: they predicted held-out events no better.)
 
 ## Use it
