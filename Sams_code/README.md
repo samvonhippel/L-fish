@@ -23,7 +23,7 @@ Data: 877 files = 330 unique sessions = 297 recordings (60 joint = 30 courtship 
     ./run.sh --keep-repeats   # keep repeated presses of the same key as separate events (self-loops)
     ./run.sh --ethograms      # also write results_final/ethograms.pdf (one page per recording, ~1 min)
 
-Needs Python 3, numpy-free core (standard library), matplotlib for the ethogram plots, and Graphviz `dot` for the machine pictures.
+Needs Python 3 (the learning code uses only the standard library), matplotlib for the ethogram plots, and Graphviz `dot` for the machine pictures.
 Same data and code always give the same output. Tests: `python -m pytest tests` (106).
 
 Outputs in `results_final/`: `automaton_{combined,female,male}[_common].{dot,png,json,txt}`, `recommended.json` (sizes, parameters, self-checks),
