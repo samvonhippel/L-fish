@@ -3,12 +3,8 @@
 Learns deterministic state machines from the BEAST `.CPR` recordings with Angluin's L* against a noise-cleaned
 teacher. One state per keystroke (labelled with the keyboard letter, blue = female, orange = male), every state initial.
 
-- `automaton_female`, `automaton_male`: each animal's own ordering of behaviours.
-- `automaton_female_reactive`, `automaton_male_reactive` + `composition.txt`: **the model of record.** Each animal's
-  machine reads the partner's latest behaviour as input (task sheet: P = (I, O, S, T), I = other animal, O = own);
-  the two are composed asynchronously (see `lfish/coupled.py`). The female reads the male's latest-started behaviour, the male reads the female's behaviour still in progress (or `idle`). Arrow labels = partner behaviours that enable it, `*` = any.
-- `automaton_combined`: baseline, one machine over the time-merged word (kept for comparison; weaker).
-- `--accept W,E` draws the given key letters as accepting states (double circle), for "accepting = mating" once known.
+- `automaton_female`, `automaton_male`, `automaton_combined`: the female's own order of behaviours, the male's, and one machine over the time-merged word of both animals. Each is written as a FULL machine (rare arrows faint) and a COMMON machine (`_common`, no rare arrows).
+- Only plain L* machines are built. (Partner-input "reactive" machines and their composition were tried and removed: the partner's latest behaviour did not improve held-out prediction.)
 
 ## Use it
     ./run.sh                  # reads every .CPR under the repo, writes results_final/
@@ -16,7 +12,7 @@ teacher. One state per keystroke (labelled with the keyboard letter, blue = fema
     ./run.sh --keep-repeats   # keep repeated presses of the same key as separate events (self-loops)
 
 Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Outputs per machine:
-`automaton_{combined,female,male,female_reactive,male_reactive}.{dot,png,json,txt}` (the FULL machine: rare arrows drawn faint, common ones solid) and, for the three plain machines, the same with `_common` (the COMMON machine: no rare arrows; the reactive machines have no rare arrows, so only the full version is written), plus `composition.txt` and `recommended.json` (sizes, parameters, self-checks).
+`automaton_{combined,female,male}.{dot,png,json,txt}` (the FULL machine: rare arrows drawn faint, common ones solid) and the same with `_common` (the COMMON machine: no rare arrows), plus `recommended.json` (sizes, parameters, self-checks).
 
 ## The tool (`lfish/`, ~2,000 lines)
 | file | job |
@@ -26,10 +22,9 @@ Needs only Python 3 (standard library) and, for the pictures, Graphviz `dot`. Ou
 | `teachers.py` | the noise rule: which (last, next) pairs count as real behaviour; the teacher's equivalence test checks every allowed window, every arrow of the hypothesis, and random walks |
 | `lstar.py` | Angluin's L* (observation table, Rivest-Schapire counterexamples) |
 | `automata.py` | DFA, minimisation, equivalence, scoring helpers |
-| `coupled.py` | reactive (input/output) machines and their asynchronous composition |
 | `machines.py` | the own-order machines, one-state-per-keystroke unfolding, key letters, drawing |
-| `consensus.py` | hold-out repeats and the consensus ("average") machine |
-| `weighted.py` | arrow probabilities for the txt/json outputs |
+| `rare.py` | rare-arrow report |
+| `replicates.py` | finds recordings that look like the same tape coded more than once |
 | `run.py` | command line |
 
 ## Self-loops are removed for now
@@ -40,13 +35,12 @@ The count is in `data_summary.json` (`self_loops`).
 Noise rule, chosen by cross-validation on held-out trials (`calibration/cutoff_study.py`, ~2 min):
 FULL machine (`machines.DEFAULT`): an arrow a->b is kept iff it occurs in >= 2 INDEPENDENT recordings (a trial counts once: its left-male and right-male traces share one female; any cutoff on its share of
 traffic made held-out prediction worse). Nothing is left out for now: male key 22 (the female's flee key in a male file, 10 events) is kept as a male flee state; it can be left out again by adding it to `traces.EXCLUDED_KEYS` (listed in `data_summary.json`). COMMON machine (`DEFAULT_COMMON`, cover 0.99): an arrow is kept if it is one of the commonest exits of its source node (until they account for 99% of its departures) OR one of the commonest entries of its target node (until they account for 99% of its arrivals). RARE arrows are those marginal at BOTH ends (in the full machine, not the common one); rarity is judged against the arrow's own two nodes, never against the total number of transitions. The target-end test keeps the only way into a rare behaviour (head up right -> flee). Pictures draw common
-arrows solid and rare arrows faint. In the reactive machines a node is (own last behaviour, partner's input). Tests: `python -m pytest tests`.
+arrows solid and rare arrows faint. Tests: `python -m pytest tests`.
 
 ## Layout of this folder (the only part of the repo we add)
 - `lfish/`, `tests/`, `run.sh` : the code. It reads the supplied recordings from the repo root (`--root`, default two levels up), which is the material we were given and which is not changed.
 - `results_final/` : the current machines (txt, json, dot, png): full and `_common` versions of each.
 - `calibration/cutoff_study.py` : the cross-validation that chose the noise rule.
-- `calibration/partner_study.py` : does the partner's latest behaviour improve held-out prediction? (It does not.)
 - `docs/L-star_and_the_L-fish_program.docx` : the write-up (what L* is, how we used it, the program, comparison with earlier stickleback models).
 - `ethograms_redone_2026-12.pdf` : the redone ethograms the behaviour names come from.
 
@@ -64,7 +58,10 @@ Space bar (error), Shift R and Shift L (which male) are control keys (`traces.CO
 
 ## Replicate recordings (assumption for now)
 
-Every recording is treated as independent evidence. This may be wrong for some: `FVHR151S.CPR` has the header "2nd time coding"
-and is the same tape as `FVH2-16R.CPR` (after a clock shift of about 8.5 s, 66% of onsets match with the same key within 1 s).
-Other files may also be repeat codings, or simultaneous tanks, that the headers do not reveal. The code lists the one it can detect
-as `same_tape_coded_twice` in `results_final/data_summary.json`; a confirmed list from Dr. von Hippel would let those be merged into one group.
+Every recording is treated as independent evidence, although some are the same tape coded more than once. `lfish/replicates.py`
+compares the CONTENT of male files (same key within 1 s at one clock offset) and writes `results_final/replicate_report.txt`.
+It finds 7 pairs (match 0.74-0.97): the three files whose headers say "second coding" (`LT1D1#2`, `LT1D2#2`, `RT1D1#2` with their first codings),
+`FVH2-16R` and `FVHR151S` ("2nd time coding"), and the 1994 "fvh" files, which are re-codings of the 1993 tank 5 precourtship files
+(`FVH2-16R`, `FVHR151S` ~ `RT562151`; `FL62151` ~ `LT562151`). Clock offsets differ from pair to pair (4.5 to 20 s).
+Matches of 0.74-0.97 mean two observers coding one tape agree on 74-97% of events, which is a rough measure of coding error.
+Other repeats or simultaneous tanks that the content test misses may remain. The pairs are not merged; a confirmed list from Dr. von Hippel would let them be grouped.

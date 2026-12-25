@@ -63,7 +63,7 @@ def test_traces_pair_female_and_male_files_and_split_without_leakage():
     assert all(any(a.startswith("F:") for a in t.symbols) and any(a.startswith("M:") for a in t.symbols) for t in joint)
     assert all(list(t.times) == sorted(t.times) for t in traces)  # interleaved by onset time
     assert set(rep.male_without_female_file) == {"FL62151.CPR", "FVH2-16R.CPR", "FVHR151S.CPR"}
-    assert set(rep.recoded_sessions) == {"FVHR151S.CPR"}           # header: "2nd time coding" of the same tape as FVH2-16R
+    assert set(rep.recoded_sessions) == {"FVHR151S.CPR", "LT1D1#2.CPR", "LT1D2#2.CPR", "RT1D1#2.CPR"}   # headers say "2nd time coding" / "second coding"
     tr, te = split_by_group(traces, 0.25, seed=3)
     assert not ({t.group for t in tr} & {t.group for t in te})
     assert repertoire(sessions)["F"] == {"k17", "k18", "k21", "k22", "k23"}
@@ -95,3 +95,22 @@ def test_self_loops_are_folded_per_animal_and_bout_end_is_extended():
     out = collapse_per_animal(ev, rep)
     assert out == [(0, "M:k30", 7), (4, "F:k17", 11), (8, "M:k31", 9), (12, "F:k18", 13)]
     assert rep.collapsed_repeats == 3
+
+
+def test_replicate_detector_finds_the_same_tape_coded_twice_with_a_clock_shift():
+    """Two codings of one tape (same key presses, clock shifted 7 s, a few observer differences) are
+    paired; an unrelated random session is not."""
+    import random
+    from types import SimpleNamespace as NS
+    from lfish.replicates import find_replicates
+    rng = random.Random(1)
+    def sess(name, starts, keys):
+        return NS(name=name, header="male", meta={"male_side": "left"}, phase="PARENT", ticks_per_second=10,
+                  intervals=[NS(key=k, start=int(10 * t), end=int(10 * t) + 3) for t, k in zip(starts, keys)])
+    t0 = sorted(rng.uniform(0, 1700) for _ in range(120)); k0 = [rng.choice(["k30", "k31", "k32", "k43"]) for _ in t0]
+    twice = [(t + 7 + rng.uniform(-0.3, 0.3), k if rng.random() > 0.1 else "k44") for t, k in zip(t0, k0)]
+    t2, k2 = zip(*twice)
+    other = sorted(rng.uniform(0, 1700) for _ in range(125)); ko = [rng.choice(["k30", "k31", "k32", "k43"]) for _ in other]
+    pairs = find_replicates([sess("A", t0, k0), sess("B", t2, k2), sess("C", other, ko)])
+    assert [(r["a"], r["b"]) for r in pairs] == [("A", "B")]
+    assert abs(pairs[0]["clock_offset_s"] - 7) <= 1.5

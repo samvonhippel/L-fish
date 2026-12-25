@@ -39,29 +39,5 @@
       "one_state_per_key": true,
       "dropped_keys": []
     }
-  },
-  "reactive": {
-    "female": {
-      "lstar_states": 6,
-      "membership_queries": 1452,
-      "lstar_agrees": true,
-      "unfold_lossless": true,
-      "states": 5,
-      "triples": 102,
-      "arrows": 14,
-      "common_arrows": 14,
-      "rare_arrows": 0
-    },
-    "male": {
-      "lstar_states": 11,
-      "membership_queries": 4917,
-      "lstar_agrees": true,
-      "unfold_lossless": true,
-      "states": 10,
-      "triples": 216,
-      "arrows": 57,
-      "common_arrows": 57,
-      "rare_arrows": 0
-    }
   }
 }

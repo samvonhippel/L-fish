@@ -159,7 +159,7 @@ def build_traces(sessions: Sequence[Session], merge_gap_s: float = 0.0, collapse
                  ) -> Tuple[List[Trace], BuildReport]:
     """lag_s shifts the female clock relative to the male's (sensitivity analysis)."""
     report = BuildReport(n_sessions=len(sessions))
-    report.recoded_sessions = [x.name for x in sessions if "2nd time coding" in x.header.lower()]
+    report.recoded_sessions = [x.name for x in sessions if any(w in x.header.lower() for w in ("2nd time coding", "second coding"))]
     rep = repertoire(sessions, min_file_share)
     traces: List[Trace] = []
 

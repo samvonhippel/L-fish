@@ -19,7 +19,6 @@ import json
 import os
 
 from .cpr import load_unique_sessions
-from .coupled import write_coupled
 from .machines import DEFAULT, build_three, write_machine
 from .traces import alphabet_of, build_traces
 
@@ -27,14 +26,13 @@ from .traces import alphabet_of, build_traces
 # The whole pipeline, re-runnable any time:
 #   1. load every .CPR (duplicates removed)  2. build traces (all behaviours kept)
 #   3. L* -> female, male and combined machines (one state per keystroke)
-#   4. L* -> reactive female/male machines + composition   5. write pictures, text, json.
+#   4. write pictures, text, json.
 # Same data + same code => same output (all randomness is seeded).
 def main(argv=None):
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=os.path.join(here, "..", ".."), help="folder searched recursively for .CPR files")
     ap.add_argument("--out", default=os.path.join(here, "..", "results_final"))
-    ap.add_argument("--accept", default="", help="comma-separated key LETTERS to draw as accepting (e.g. the mating behaviour once known)")
     ap.add_argument("--merge-gap", type=float, default=0.0, help="merge same-key re-presses closer than this many seconds")
     ap.add_argument("--keep-repeats", action="store_true", help="keep repeated presses of the same key as separate events (self-loops); by default they are folded into one bout")
     a = ap.parse_args(argv)
@@ -45,6 +43,9 @@ def main(argv=None):
     print(f"{len(sessions)} unique sessions ({sum(len(v) for v in dups.values())} duplicate files ignored), "
           f"{len(traces)} traces, {sum(len(t) for t in traces)} events, {len(alphabet_of(traces))} behaviours")
 
+    from .replicates import write_replicates
+    replicate_pairs = write_replicates(sessions, a.out)       # same tape coded more than once? -> replicate_report.{txt,json}
+
     # What went into the machines, and what was left out and why (nothing is silent).
     from .traces import EXCLUDED_KEYS, CONTROL_KEYS
     json.dump({"files_found": len(sessions) + sum(len(v) for v in dups.values()), "unique_sessions": len(sessions),
@@ -53,7 +54,7 @@ def main(argv=None):
                "alphabet": sorted(alphabet_of(traces)),
                "excluded_key_presses": [{"role": r, "key": k, "events_left_out": n, "reason": EXCLUDED_KEYS.get((r, k)) or CONTROL_KEYS.get(k, "outside the role's repertoire")}
                                         for (r, k), n in sorted(rep.dropped_off_repertoire.items())],
-               "males_coded_without_a_female_file": rep.male_without_female_file, "same_tape_coded_twice": rep.recoded_sessions, "unpaired_files": rep.unpaired,
+               "males_coded_without_a_female_file": rep.male_without_female_file, "possible_replicate_pairs": [[r["a"], r["b"], r["match"]] for r in replicate_pairs], "header_says_recoded": rep.recoded_sessions, "unpaired_files": rep.unpaired,
                "self_loops": {"removed": not a.keep_repeats, "repeated_presses_folded": rep.collapsed_repeats,
                               "rule": "consecutive presses of the same key by the same animal are one bout"}},
               open(os.path.join(a.out, "data_summary.json"), "w"), indent=2)
@@ -69,10 +70,7 @@ def main(argv=None):
                       "one_state_per_key": m["one_state_per_key"], "dropped_keys": m["dropped_keys"]}
         print(f"{name}: {info[name]['states']} states, checks ok={m['unfold_lossless'] and m['lstar_agrees']} "
               f"-> {a.out}/automaton_{name}.*")
-    coupled = write_coupled(traces, a.out, accept=[x.strip().upper() for x in a.accept.split(",") if x.strip()])
-    for k, v in coupled.items():
-        print(f"{k} (reactive): {v['states']} states, {v['arrows']} arrows, checks ok={v['lstar_agrees'] and v['unfold_lossless']} -> {a.out}/automaton_{k}_reactive.*")
-    json.dump({"params": DEFAULT, "machines": info, "reactive": coupled}, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
+    json.dump({"params": DEFAULT, "machines": info}, open(os.path.join(a.out, "recommended.json"), "w"), indent=2)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,25 @@
+Pairs of recordings whose key presses coincide (same key, within 1 s) at one clock offset: the same tape coded more than once.
+They are NOT merged; every recording is treated as independent evidence for now.
+match = share of the shorter file's events that coincide; 1 - match is a rough observer disagreement.
+
+0.97  offset +4.5s  RT1D1#2.CPR (155) ~ RT1D164.CPR (167)
+      right male, tank 1, 1st trial, day 1, 6-4-93, 121-151, second coding
+      right male, tank 1, 1st trial, day 1, 6-4-93, 121-151
+0.91  offset +7.5s  FVH2-16R.CPR (176) ~ FVHR151S.CPR (206)
+      fvh, 2-16-94, tape 1, june 2, 151-221, right male
+      fvh, 2-22-94, june 2, 151-221, right male, 2nd time coding
+0.88  offset +7.5s  LT1D2#2.CPR (180) ~ LT1D265.CPR (153)
+      left male, tank 1, 1st trial, day 2, 6-5-93, 351-421, second coding
+      left male, tank 1, 1st trial, day 2, 6-5-93, 351-421
+0.87  offset -20.5s  FVHR151S.CPR (206) ~ RT562151.CPR (183)
+      fvh, 2-22-94, june 2, 151-221, right male, 2nd time coding
+      right male, tank 5, 1st trial, 6-2-93, 151-221, precourtship
+0.87  offset +7.5s  LT1D1#2.CPR (463) ~ LT1D164.CPR (465)
+      left male, tank 1, 1st trial, day 1, 6-4-93, 121-151, second coding
+      left male, tank 1, 1st trial, day 1, 6-4-93, 121-151
+0.75  offset -4.5s  FL62151.CPR (100) ~ LT562151.CPR (124)
+      favh, 2-19-94, 6-2, 1:51-2:21, left male
+      left male, tank 5, 1st trial, 6-2-93, 151-221, precourtship
+0.74  offset -12.5s  FVH2-16R.CPR (176) ~ RT562151.CPR (183)
+      fvh, 2-16-94, tape 1, june 2, 151-221, right male
+      right male, tank 5, 1st trial, 6-2-93, 151-221, precourtship
